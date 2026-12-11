@@ -1,0 +1,41 @@
+site_name: Desert Peak Engineering Lab
+site_description: Hyper-V, OPNsense VLANs, Active Directory, file services and Veeam backups for a fictional 25-person engineering firm, built and documented like a production MSP deployment.
+site_author: Camilo Alvarez
+site_url: https://camilo-alvarez1.github.io/dpe-ad-network-lab/
+repo_url: https://github.com/Camilo-Alvarez1/dpe-ad-network-lab
+repo_name: Camilo-Alvarez1/dpe-ad-network-lab
+edit_uri: edit/main/docs/
+copyright: Fictional company and data. No real client information.
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: indigo
+      toggle: { icon: material/brightness-7, name: Switch to dark mode }
+    - scheme: slate
+      primary: indigo
+      toggle: { icon: material/brightness-4, name: Switch to light mode }
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.details
+  - pymdownx.tabbed: { alternate_style: true }
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format

@@ -1,0 +1,37 @@
+# --- Build output ---
+site/
+.venv/
+__pycache__/
+
+# --- Secrets: never commit ---
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+secrets/
+*recovery-codes*
+bitwarden_export*
+
+# --- Raw config exports: commit only scrubbed copies named *.scrubbed.* ---
+exports/
+config-*.xml
+*.cfg
+*.conf
+!*.scrubbed.*
+
+# --- Disk images and installers ---
+*.iso
+*.iso.bz2
+*.img
+*.vhd
+*.vhdx
+*.exe
+*.msi
+
+# --- OS cruft ---
+Thumbs.db
+desktop.ini
+.DS_Store
