@@ -23,7 +23,7 @@ P0 puts everything in place that the build depends on before the server arrives:
 
 ## Hardware
 
-Hardware for DPE-HV01 comes from work and is inventoried in SV1. P0 adds the lab's own hardware.
+DPE-HV01 is a decommissioned server; its full spec table is recorded in session SV1 when it arrives. P0 adds the lab's own hardware.
 
 | Item | Model | Qty | Used for | Session |
 | --- | --- | --- | --- | --- |
@@ -38,8 +38,10 @@ Hardware for DPE-HV01 comes from work and is inventoried in SV1. P0 adds the lab
 | 99% isopropyl alcohol, soft brushes | Already on hand | – | Server cleaning | SV2 |
 | USB flash drive, 32 GB | Already on hand | 1 | Windows Server 2025 installer for the host | S1 |
 
+Session codes: **D** = design, **SV** = server prep, **S** = build, **W** = storage and backup. The [session key](sessions.md) lists every session and what it delivers.
+
 === "Switch"
-    ![TP-Link TL-SG2008P product listing](../assets/img/p0-gear-switch.png)
+    ![TP-Link TL-SG2008P managed switch](../assets/img/p0-gear-switch.png)
 === "Cables"
     ![Cable Matters Cat6 patch cables](../assets/img/p0-gear-cat6-cables.png)
 === "USB drive"
@@ -53,7 +55,7 @@ Hardware for DPE-HV01 comes from work and is inventoried in SV1. P0 adds the lab
     ![Anti-static wrist strap](../assets/img/p0-gear-wrist-strap.png)
 
 !!! note
-    Product listings are cropped to the product only. Costs are tracked in the private project tracker. Order confirmations stay off the public site because they show names, addresses and payment details.
+    Product photos are cropped from the retailer listings to show the product only. Costs are tracked in the private project tracker. Order confirmations stay off the public site because they show names, addresses and payment details.
 
 ## Accounts
 
@@ -66,7 +68,7 @@ Hardware for DPE-HV01 comes from work and is inventoried in SV1. P0 adds the lab
 | GitHub | Public repo and GitHub Pages site | [Camilo-Alvarez1](https://github.com/Camilo-Alvarez1) | 2FA, private email, noreply commit address |
 
 !!! warning "Unavoidable personal details"
-    ICANN requires accurate registrant contact details for the domain, and the registrar needs a payment card. Cloudflare redacts the contact details from public WHOIS. Veeam requires a phone number to create an account, so that account holds a personal phone number; it exists only in the Veeam profile. The GitHub portfolio account predates this project, so it uses its existing sign-in email, which is kept private. None of these details appear in the repo.
+    ICANN requires accurate registrant contact details for the domain, and the registrar needs a payment card. Cloudflare redacts the contact details from public WHOIS. The GitHub portfolio account predates this project, so it uses its existing sign-in email, which is kept private. None of these details appear in the repo.
 
 ## Configuration
 

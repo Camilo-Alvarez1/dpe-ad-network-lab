@@ -3,7 +3,7 @@ site_description: Hyper-V, OPNsense VLANs, Active Directory, file services and V
 site_author: Camilo Alvarez
 site_url: https://camilo-alvarez1.github.io/dpe-ad-network-lab/
 repo_url: https://github.com/Camilo-Alvarez1/dpe-ad-network-lab
-repo_name: Camilo-Alvarez1/dpe-ad-network-lab
+repo_name: dpe-ad-network-lab
 edit_uri: edit/main/docs/
 copyright: Fictional company and data. No real client information.
 
@@ -46,9 +46,25 @@ markdown_extensions:
   - tables
   - toc: { permalink: true }
   - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.tabbed: { alternate_style: true }
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Project:
+      - 00-project/index.md
+      - Bill of Materials: 00-project/bill-of-materials.md
+      - Capture and Publish Workflow: 00-project/workflow.md
+      - Session Key: 00-project/sessions.md
+  - Journal:
+      - 06-journal/index.md
+      - "P2 · Dec 11, 2026": 06-journal/2026-12-11-p2.md
+      - "P1 · Dec 10, 2026": 06-journal/2026-12-10-p1.md
+      - "P0 · Dec 9–10, 2026": 06-journal/2026-12-10-p0.md

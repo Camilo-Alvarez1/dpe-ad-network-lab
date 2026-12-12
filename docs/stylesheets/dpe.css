@@ -234,3 +234,68 @@ a,
 
 /* Keep table cards aligned with the text column */
 .md-typeset .md-typeset__scrollwrap { margin: 1.5em 0; overflow-x: auto; }
+
+/* ---------- Repo widget: name only, no star/fork counts ---------- */
+.md-source__facts { display: none; }
+.md-source__repository { max-width: none; }
+
+/* ---------- Home page: hero heading, progress, cards ---------- */
+.dpe-hero h1 { margin: 0 0 0.4em; font-size: 2.2em; }
+.dpe-progress-card {
+  max-width: 44rem;
+  margin: var(--dpe-space-6) auto var(--dpe-space-10);
+  padding: var(--dpe-space-6);
+  border: 1px solid var(--dpe-line);
+  border-radius: var(--dpe-radius-card);
+  background: var(--dpe-surface-raised);
+  box-shadow: var(--dpe-shadow);
+  text-align: center;
+}
+.dpe-progress-card p { margin: 0 0 0.8em; }
+.dpe-progress {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--dpe-line);
+  overflow: hidden;
+}
+.dpe-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--dpe-sandstone);
+}
+.dpe-phases {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4em 0.6em;
+  margin-top: 0.9em;
+  font-size: 0.72rem;
+}
+.dpe-phases span {
+  padding: 0.15em 0.75em;
+  border: 1px solid var(--dpe-line);
+  border-radius: 999px;
+  color: var(--dpe-ink-muted);
+}
+.dpe-phases span.done {
+  border-color: var(--dpe-sandstone);
+  color: var(--dpe-accent-text);
+  font-weight: 600;
+}
+.md-typeset .grid.cards > ul > li {
+  border: 1px solid var(--dpe-line);
+  border-radius: var(--dpe-radius-card);
+  box-shadow: var(--dpe-shadow);
+  background: var(--dpe-surface);
+}
+.md-typeset .grid.cards > ul > li:hover { border-color: var(--dpe-sandstone); }
+.md-typeset .grid.cards .lg { width: 1.6em; height: 1.6em; color: var(--dpe-accent-text); vertical-align: middle; }
+
+/* ---------- Diagrams: centered, full width ---------- */
+.md-typeset .mermaid { text-align: center; }
+
+/* ---------- Product photo tabs: same frame for every image ---------- */
+.md-typeset .tabbed-block img { display: block; max-height: 420px; width: auto; margin: 0 auto; }
+.md-typeset .mermaid svg { max-width: min(100%, 760px) !important; height: auto; }
+.md-typeset .tabbed-block img:hover { transform: none; }

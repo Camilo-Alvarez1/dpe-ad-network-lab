@@ -1,19 +1,30 @@
 # Capture and Publish Workflow
 
-> **Session:** P2 · **Date:** Fri Dec 11, 2026 · **Status:** Complete
+> **Session:** P2 · **Date:** Dec 11, 2026 · **Status:** Complete
 
 ## Summary
 
 Every screenshot and photo on this site goes through one path: capture, review, approve, publish. Raw captures stay outside the repo, only reviewed and renamed images can enter it, and a nightly job publishes what has been approved. The lab gets documented as it is built, and nothing sensitive reaches the public site by accident.
 
 ```mermaid
-flowchart LR
-    A["ShareX capture<br/>C:\Lab\screenshots"] --> C{"Review<br/>for secrets"}
-    B["iPhone photo via icloud.com<br/>C:\Lab\photos\iPhone"] --> C
-    C -->|"crop or blur, rename"| D["redacted folder<br/>session-topic.png"]
-    D -->|"approve-screenshot.ps1<br/>strips metadata"| E["C:\Lab\repo\docs\assets\img"]
-    E -->|"publish.ps1<br/>10:00 PM nightly"| F["GitHub main"]
-    F -->|"GitHub Action"| G["Docs site"]
+flowchart TB
+    subgraph review["1 · Capture and review"]
+        direction LR
+        A["ShareX capture<br/>C:\Lab\screenshots"] --> C{"Review<br/>for secrets"}
+        B["iPhone photo<br/>C:\Lab\photos\iPhone"] --> C
+        C -->|"crop or blur,<br/>rename"| D["redacted folder<br/>session-topic.png"]
+    end
+    subgraph approve["2 · Approve"]
+        direction LR
+        E["approve-screenshot.ps1<br/>strips metadata"] --> F["repo<br/>docs/assets/img"]
+    end
+    subgraph publish["3 · Publish"]
+        direction LR
+        G["publish.ps1<br/>10:00 PM nightly"] --> H["GitHub main"]
+        H -->|"GitHub Actions"| I["Docs site"]
+    end
+    review --> approve
+    approve --> publish
 ```
 
 ## Design decisions
@@ -125,8 +136,8 @@ Get-AuthenticodeSignature "C:\Lab\installers\$($asset.name)" | Select-Object Sta
 | Raw-named image in `docs/assets/img` (sandbox test) | Run blocked, nothing committed | Blocked, exit code 1 |
 | Password and MAC address in a page (sandbox test) | Run blocked, nothing committed | Blocked, exit code 1 |
 | Wrong repo email (sandbox test) | Run refused | Refused, exit code 1 |
-| Dry run on Desktop-76 | 3 files listed, nothing committed | 3 files listed, nothing committed |
-| First scheduled run, Dec 11 10:00 PM | Approved images and P2 pages appear on the site | Checked the next morning in `C:\Lab\logs` and on the site |
+| Dry run on the admin PC | 3 files listed, nothing committed | 3 files listed, nothing committed |
+| First scheduled run, Dec 11, 2026, 10:00 PM | Approved images and P2 pages appear on the site | Log shows 26 files published as `cfebb94` at 10:00:05 PM; P2 pages, images and branding live on the site |
 
 ## Troubleshooting / lessons learned
 
