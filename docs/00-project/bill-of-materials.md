@@ -96,7 +96,7 @@ Hardware for DPE-HV01 comes from work and is inventoried in SV1. P0 adds the lab
 
     ![desertpeakeng.com registration complete](../assets/img/p0-cloudflare-domain-registered.png)
 
-    <!-- TODO: add p0-cloudflare-domain-whois.png (public WHOIS lookup showing redacted contact) when retaken -->
+    ![Public WHOIS lookup showing the registrant contact redacted](../assets/img/p0-cloudflare-domain-whois.png)
 
 4. Download OPNsense and verify it against the published checksum file.
 

@@ -9,22 +9,35 @@ copyright: Fictional company and data. No real client information.
 
 theme:
   name: material
+  custom_dir: overrides
+  logo: assets/brand/dpe-icon.svg        # Desert Peak Icon (header is under 120px wide, so the icon, not the wordmark)
+  favicon: assets/brand/dpe-icon.png     # Desert Peak Icon PNG
+  font:
+    text: Montserrat                     # DPE design system: one family, Montserrat
+    code: Roboto Mono
   features:
     - navigation.tabs
     - navigation.sections
     - navigation.top
     - navigation.indexes
+    - navigation.instant
+    - navigation.instant.progress
     - search.suggest
     - search.highlight
     - content.code.copy
     - content.tabs.link
   palette:
     - scheme: default
-      primary: indigo
+      primary: custom
+      accent: custom
       toggle: { icon: material/brightness-7, name: Switch to dark mode }
     - scheme: slate
-      primary: indigo
+      primary: custom
+      accent: custom
       toggle: { icon: material/brightness-4, name: Switch to light mode }
+
+extra_css:
+  - stylesheets/dpe.css
 
 markdown_extensions:
   - admonition

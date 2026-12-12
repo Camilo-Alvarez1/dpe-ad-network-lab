@@ -1,0 +1,236 @@
+/* ==========================================================================
+   Desert Peak Engineering theme for MkDocs Material
+   Colors, type and radii come from the DPE design system tokens (names kept).
+   Layout feel: generous whitespace, large clean type, translucent header,
+   soft shadows on content cards, smooth motion. Flat colors, no gradients.
+   ========================================================================== */
+
+/* ---------- Brand tokens (same in both themes) ---------- */
+:root {
+  --dpe-navy: #1E2B3C;
+  --dpe-sandstone: #D9822B;
+  --dpe-terracotta: #A9502F;
+  --dpe-tan: #E8C9A0;
+  --dpe-offwhite: #F5EEE4;
+
+  --dpe-space-2: 8px;
+  --dpe-space-4: 16px;
+  --dpe-space-6: 24px;
+  --dpe-space-10: 40px;
+  --dpe-radius-sm: 4px;
+  --dpe-radius-md: 8px;
+  --dpe-radius-card: 14px;          /* cards and images: softer than radius-md */
+
+  --dpe-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* ---------- Light theme tokens ---------- */
+[data-md-color-scheme="default"] {
+  --dpe-surface: #FFFFFF;
+  --dpe-surface-raised: #F7F3EE;
+  --dpe-ink: #1E2B3C;
+  --dpe-ink-muted: #4A5A6E;
+  --dpe-accent-text: #A9502F;
+  --dpe-line: #E3DDD3;
+  --dpe-glass: rgba(255, 255, 255, 0.72);
+  --dpe-shadow: 0 1px 2px rgba(30, 43, 60, 0.04), 0 8px 28px rgba(30, 43, 60, 0.07);
+}
+
+/* ---------- Dark theme tokens ---------- */
+[data-md-color-scheme="slate"] {
+  --dpe-surface: #121A24;
+  --dpe-surface-raised: #1E2B3C;
+  --dpe-ink: #F5EEE4;
+  --dpe-ink-muted: #E8C9A0;
+  --dpe-accent-text: #D9822B;
+  --dpe-line: #2A3849;
+  --dpe-glass: rgba(18, 26, 36, 0.72);
+  --dpe-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 32px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Map tokens onto Material's variables ---------- */
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: var(--dpe-navy);
+  --md-primary-fg-color--light: var(--dpe-navy);
+  --md-primary-fg-color--dark: var(--dpe-navy);
+  --md-primary-bg-color: var(--dpe-offwhite);
+  --md-accent-fg-color: var(--dpe-accent-text);
+  --md-default-bg-color: var(--dpe-surface);
+  --md-default-fg-color: var(--dpe-ink);
+  --md-default-fg-color--light: var(--dpe-ink-muted);
+  --md-typeset-color: var(--dpe-ink);
+  --md-typeset-a-color: var(--dpe-accent-text);
+  --md-code-bg-color: var(--dpe-surface-raised);
+  --md-footer-bg-color: var(--dpe-navy);
+  --md-footer-bg-color--dark: var(--dpe-navy);
+  --md-footer-fg-color: var(--dpe-offwhite);
+}
+
+/* ---------- Smooth motion ---------- */
+html { scroll-behavior: smooth; }
+a,
+.md-nav__link,
+.md-tabs__link,
+.md-header__button,
+.md-typeset .md-button,
+.md-typeset img,
+.md-typeset .md-typeset__table {
+  transition: color 0.25s var(--dpe-ease), background-color 0.25s var(--dpe-ease),
+              box-shadow 0.35s var(--dpe-ease), transform 0.35s var(--dpe-ease), opacity 0.25s var(--dpe-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Translucent "frosted glass" header and tabs ---------- */
+.md-header,
+.md-tabs {
+  background-color: var(--dpe-glass);
+  color: var(--dpe-ink);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.md-header { box-shadow: 0 1px 0 var(--dpe-line); }
+.md-header--shadow { box-shadow: 0 1px 0 var(--dpe-line), 0 6px 24px rgba(30, 43, 60, 0.06); }
+.md-tabs { border-bottom: 1px solid var(--dpe-line); }
+.md-header__title { font-weight: 700; letter-spacing: -0.01em; }
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg { height: 1.6rem; width: auto; }
+.md-tabs__link { font-weight: 600; opacity: 0.75; }
+.md-tabs__link:hover,
+.md-tabs__item--active .md-tabs__link { opacity: 1; color: var(--dpe-ink); }
+.md-search__form { border-radius: 999px; background-color: var(--dpe-surface-raised); }
+.md-search__input { color: var(--dpe-ink); }
+.md-search__input::placeholder,
+.md-search__icon { color: var(--dpe-ink-muted); }
+
+/* ---------- Page width and whitespace ---------- */
+.md-grid { max-width: 72rem; }
+.md-main__inner { margin-top: var(--dpe-space-10); }
+.md-content__inner { margin-bottom: 4rem; }
+.md-sidebar { padding-top: var(--dpe-space-10); }
+.md-nav__link { font-weight: 500; }
+.md-nav__link--active { font-weight: 700; color: var(--dpe-accent-text); }
+
+/* ---------- Large, clean type (token styles: display, heading, subheading, body) ---------- */
+.md-typeset {
+  font-size: 0.85rem;
+  line-height: 1.65;
+  letter-spacing: -0.003em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.md-typeset h1 {
+  font-weight: 800;
+  font-size: 2.4em;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--dpe-ink);
+  margin-bottom: 0.6em;
+}
+.md-typeset h2 {
+  font-weight: 700;
+  font-size: 1.55em;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin-top: 2.2em;
+}
+.md-typeset h3 { font-weight: 600; font-size: 1.2em; letter-spacing: -0.01em; }
+.md-typeset blockquote {
+  border-left: 3px solid var(--dpe-sandstone);
+  color: var(--dpe-ink-muted);
+  background: var(--dpe-surface-raised);
+  border-radius: 0 var(--dpe-radius-md) var(--dpe-radius-md) 0;
+  padding: 0.6em 1em;
+}
+.md-typeset a { text-decoration: none; }
+.md-typeset a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Rounded, softly shadowed cards ---------- */
+.md-typeset .md-typeset__table {
+  display: block;
+  padding: 0;
+}
+.md-typeset .md-typeset__table table:not([class]) {
+  display: table;
+  width: 100%;
+  border: 1px solid var(--dpe-line);
+  border-radius: var(--dpe-radius-card);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  box-shadow: var(--dpe-shadow);
+  font-size: 0.8rem;
+}
+.md-typeset table:not([class]) th {
+  background-color: var(--dpe-surface-raised);
+  color: var(--dpe-ink);
+  font-weight: 600;
+}
+.md-typeset table:not([class]) td,
+.md-typeset table:not([class]) th { border-top: 1px solid var(--dpe-line); padding: 0.8em 1.1em; }
+.md-typeset table:not([class]) tr:first-child th { border-top: none; }
+
+.md-typeset img {
+  border-radius: var(--dpe-radius-card);
+  box-shadow: var(--dpe-shadow);
+}
+.md-typeset img:hover { transform: translateY(-2px); }
+
+/* The logo never gets shadows or motion (brand rule) */
+.md-typeset img.dpe-logo,
+.md-typeset img.dpe-logo:hover {
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.md-typeset .admonition,
+.md-typeset details {
+  border: 1px solid var(--dpe-line);
+  border-radius: var(--dpe-radius-card);
+  box-shadow: var(--dpe-shadow);
+  font-size: 0.8rem;
+}
+.md-typeset .admonition-title,
+.md-typeset summary { font-weight: 600; }
+
+.md-typeset pre > code,
+.md-typeset .highlight { border-radius: var(--dpe-radius-card); }
+.md-typeset code { border-radius: var(--dpe-radius-sm); }
+.md-typeset .mermaid {
+  background: var(--dpe-surface-raised);
+  border-radius: var(--dpe-radius-card);
+  padding: var(--dpe-space-6);
+}
+
+/* ---------- Buttons: rounded pills ---------- */
+.md-typeset .md-button {
+  border-radius: 999px;
+  font-weight: 600;
+  padding: 0.55em 1.4em;
+  border-color: var(--dpe-navy);
+  color: var(--dpe-navy);
+}
+.md-typeset .md-button--primary,
+.md-typeset .md-button:hover {
+  background-color: var(--dpe-navy);
+  border-color: var(--dpe-navy);
+  color: var(--dpe-offwhite);
+}
+
+/* ---------- Home page hero ---------- */
+.dpe-hero {
+  text-align: center;
+  padding: var(--dpe-space-10) var(--dpe-space-6) var(--dpe-space-6);
+}
+.dpe-hero img.dpe-logo { width: min(480px, 90%); height: auto; margin: 0 auto var(--dpe-space-6); }
+.dpe-hero p { font-size: 1.15em; color: var(--dpe-ink-muted); max-width: 36em; margin: 0 auto; }
+
+/* ---------- Footer ---------- */
+.md-footer-meta { background-color: var(--dpe-navy); }
+
+/* Keep table cards aligned with the text column */
+.md-typeset .md-typeset__scrollwrap { margin: 1.5em 0; overflow-x: auto; }

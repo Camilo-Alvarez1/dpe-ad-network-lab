@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/dpe-wordmark-dark.png">
+    <img src="docs/assets/brand/dpe-wordmark.png" alt="Desert Peak Engineering" width="480">
+  </picture>
+</p>
+
 # Desert Peak Engineering Lab
 
 **Live docs:** https://camilo-alvarez1.github.io/dpe-ad-network-lab/
