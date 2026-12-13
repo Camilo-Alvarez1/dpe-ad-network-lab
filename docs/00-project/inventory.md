@@ -1,0 +1,43 @@
+# Inventory
+
+> **Session:** P3 · **Date:** Dec 12, 2026 · **Status:** In progress (updated as each asset is built)
+
+Every physical and virtual asset in the Desert Peak Engineering lab, with its role, size, network location and status. Names follow the Company-Role-Number standard (`DPE-<ROLE><NN>`). Planned IP addresses follow the preliminary VLAN plan and are finalized in the IP plan (D1).
+
+| Status | Meaning |
+| --- | --- |
+| Planned | In the design, not built yet |
+| Built | Installed and configured |
+| Verified | Built and proven by the validation checklist |
+| Stretch | Optional, not part of the rock |
+
+## Physical assets
+
+| Asset | Role | Make / model | Specs | VLAN | IP (planned) | OS / firmware | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DPE-HV01 | Hypervisor host | Decommissioned server (recorded in SV1) | Recorded in SV1. All VMs together need about 48 GB RAM | 10 MGMT | 10.10.10.10 | Windows Server 2025 eval + Hyper-V | Planned |
+| DPE-HV01-BMC | Out-of-band management | Built into DPE-HV01 | None | 10 MGMT | 10.10.10.11 | Recorded in SV1 | Planned |
+| DPE-SW01 | Managed switch | TP-Link TL-SG2008P | 8x 1 GbE (4 PoE+), 802.1Q, web and CLI | 10 MGMT | 10.10.10.2 | Recorded in D2 | Planned |
+| DPE-USB01 | Offline backup copy | WD Elements 2 TB portable | 2 TB, USB 3.0 | None | None | None | Planned |
+| DPE-PC01 | Spare physical workstation | Recorded when added | Recorded when added | 30 USERS | DHCP | Windows 11 | Stretch |
+
+## Virtual machines (on DPE-HV01)
+
+| Asset | Role | vCPU / RAM / disk | VLAN | IP (planned) | OS | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| DPE-FW01 | Firewall and router (OPNsense), DHCP relay | 2 / 4 GB / 20 GB | Trunk | 10.10.x.1 on each VLAN | OPNsense | Planned |
+| DPE-DC01 | Domain controller, DNS, DHCP | 2 / 4 GB / 60 GB | 20 SERVERS | 10.10.20.10 | Windows Server 2025 eval | Planned |
+| DPE-DC02 | Second domain controller | 2 / 4 GB / 60 GB | 20 SERVERS | 10.10.20.11 | Windows Server 2025 eval | Stretch |
+| DPE-FS01 | File server (department network drives) | 2 / 4 GB / 60 GB OS + 100 GB data | 20 SERVERS | 10.10.20.20 | Windows Server 2025 eval | Planned |
+| DPE-NAS01 | Backup repository (TrueNAS) | 2 / 8 GB / 32 GB boot + 200 GB data | 20 SERVERS | 10.10.20.30 | TrueNAS | Planned |
+| DPE-BKP01 | Backup server (Veeam B&R Community Edition) | 2 / 8 GB / 80 GB | 20 SERVERS | 10.10.20.40 | Windows Server 2025 eval | Planned |
+| DPE-ADM01 | Admin workstation, the only machine allowed to RDP to servers | 2 / 4 GB / 64 GB | 10 MGMT | DHCP reservation | Windows 11 Enterprise eval | Planned |
+| DPE-WS01 | User workstation | 2 / 4 GB / 64 GB | 30 USERS | DHCP | Windows 11 Enterprise eval | Planned |
+| DPE-WS02 | User workstation | 2 / 4 GB / 64 GB | 30 USERS | DHCP | Windows 11 Enterprise eval | Planned |
+
+!!! warning "Known risk: backup repository on the same host"
+    DPE-NAS01 runs on the same physical host it protects. If DPE-HV01 fails, the primary backups go with it; only the DPE-USB01 copy survives. A production deployment puts the repository on separate NAS hardware and adds an offsite or cloud copy. See the backup design (W2).
+
+## Not recorded here
+
+Serial numbers, service tags, asset tags and MAC addresses are never published. They live in private records only.

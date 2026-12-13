@@ -62,9 +62,18 @@ nav:
       - 00-project/index.md
       - Bill of Materials: 00-project/bill-of-materials.md
       - Capture and Publish Workflow: 00-project/workflow.md
+      - Inventory: 00-project/inventory.md
+      - Page Template: 00-project/page-template.md
       - Session Key: 00-project/sessions.md
+  - Design:
+      - 01-design/index.md
+      - Company Brief: 01-design/company-brief.md
+      - Architecture Decisions:
+          - 01-design/adr/index.md
+          - ADR Template: 01-design/adr/adr-template.md
   - Journal:
       - 06-journal/index.md
+      - "P3 · Dec 12, 2026": 06-journal/2026-12-12-p3.md
       - "P2 · Dec 11, 2026": 06-journal/2026-12-11-p2.md
       - "P1 · Dec 10, 2026": 06-journal/2026-12-10-p1.md
       - "P0 · Dec 9–10, 2026": 06-journal/2026-12-10-p0.md

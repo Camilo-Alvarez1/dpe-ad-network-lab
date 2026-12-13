@@ -12,15 +12,15 @@ hide:
 
 # Network and Active Directory Build
 
-A decommissioned server rebuilt as a Hyper-V host, running a complete network and Active Directory environment for a fictional 25-person engineering firm with three departments. Documented and proven like a production deployment.
+A decommissioned server rebuilt as a Hyper-V host, running a complete network and Active Directory environment for [Desert Peak Engineering](01-design/company-brief.md), a fictional 25-person civil and structural engineering firm with three departments. Documented and proven like a production deployment.
 
 </div>
 
 <div class="dpe-progress-card" markdown>
 
-**Rock 1, Q1 2027** · Due Feb 1, 2027 · **3 of 27 sessions done**
+**Rock 1, Q1 2027** · Due Feb 1, 2027 · **4 of 27 sessions done**
 
-<div class="dpe-progress" role="progressbar" aria-label="Sessions done" aria-valuemin="0" aria-valuemax="27" aria-valuenow="3"><span style="width: 11.1%"></span></div>
+<div class="dpe-progress" role="progressbar" aria-label="Sessions done" aria-valuemin="0" aria-valuemax="27" aria-valuenow="4"><span style="width: 14.8%"></span></div>
 
 <div class="dpe-phases">
 <span class="done">Setup P0–P3</span>
@@ -84,6 +84,7 @@ flowchart LR
 | P0 | Lab hardware ordered, domain registered, project accounts with 2FA, verified installer images | Done · Dec 9–10, 2026 | [Bill of Materials](00-project/bill-of-materials.md) · [Journal](06-journal/2026-12-10-p0.md) |
 | P1 | Public repo, MkDocs Material site, tested `.gitignore`, automatic deploy to GitHub Pages | Done · Dec 10, 2026 | [Journal](06-journal/2026-12-10-p1.md) |
 | P2 | Capture-review-approve workflow, guarded nightly auto-publish, draw.io | Done · Dec 11, 2026 | [Workflow](00-project/workflow.md) · [Journal](06-journal/2026-12-11-p2.md) |
-| P3 | Company brief, ADR and page templates, inventory page | Next | |
+| P3 | Client brief and requirements, ADR and page templates, asset inventory | Done · Dec 12, 2026 | [Company Brief](01-design/company-brief.md) · [Inventory](00-project/inventory.md) · [Journal](06-journal/2026-12-12-p3.md) |
+| D1 | IP plan, physical and logical diagrams, ADR-002 | Next | |
 
 Every session and what it delivers: [Session Key](00-project/sessions.md).
