@@ -1,0 +1,110 @@
+# IP Plan
+
+> **Session:** D1 · **Date:** Dec 12, 2026 · **Status:** Complete (design; built in D2, S2–S7)
+
+## Summary
+
+Desert Peak Engineering's network is split into five VLANs so servers, staff PCs, phones and printers, admin tools and guests each sit in their own subnet behind DPE-FW01. Every subnet follows the same pattern (`10.10.<VLAN ID>.0/24`, gateway `.1`, the same address blocks), so any technician can read a device's VLAN and role from its IP address. The design meets requirements R-07, R-08 and R-09 in the [Company Brief](company-brief.md).
+
+Related ADR: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-design.md)
+
+## Design decisions
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Address space | `10.10.0.0/16`, one `/24` per VLAN, third octet = VLAN ID | Readable at a glance; room for 254 hosts per VLAN against about 25 staff |
+| Gateway | DPE-FW01 at `.1` on every VLAN | One router for all inter-VLAN traffic, so every flow passes the firewall rules |
+| Address layout | Same blocks in every subnet (table below) | Role of a device is obvious from its last octet |
+| DHCP | DPE-DC01 serves VLANs 10, 30 and 40 through the OPNsense relay; DPE-FW01 serves VLAN 99 itself | Guests never need to reach the domain controller |
+| Static addresses | Servers and network gear only; workstations use DHCP or reservations | Fewer manual settings to drift |
+| Home network | `192.168.0.0/24` (checked Dec 12, 2026); no overlap with `10.10.0.0/16` | Overlap would break routing and the isolation rule |
+| Firewall WAN | Its own server NIC cabled to the home router; WAN address by DHCP from the home router | Home traffic never touches the lab switch |
+
+## VLANs and subnets
+
+| VLAN | Name | Subnet | Gateway | DHCP served by | Who lives here |
+| --- | --- | --- | --- | --- | --- |
+| 10 | MGMT | 10.10.10.0/24 | 10.10.10.1 | DPE-DC01 (relay) | DPE-HV01 host and BMC, DPE-SW01, DPE-ADM01 |
+| 20 | SERVERS | 10.10.20.0/24 | 10.10.20.1 | None (all static) | DPE-DC01, DPE-FS01, DPE-NAS01, DPE-BKP01 (DPE-DC02 stretch) |
+| 30 | USERS | 10.10.30.0/24 | 10.10.30.1 | DPE-DC01 (relay) | DPE-WS01, DPE-WS02, staff PCs (DPE-PC01 stretch) |
+| 40 | PRINT/VOIP | 10.10.40.0/24 | 10.10.40.1 | DPE-DC01 (relay) | Plotter, multifunction copier, PoE desk phones |
+| 99 | GUEST | 10.10.99.0/24 | 10.10.99.1 | DPE-FW01 | Visitor devices, internet only |
+
+!!! note "VLAN 1"
+    VLAN 1 (the switch default) carries no traffic. Unused switch ports are shut down, and the trunk carries only tagged VLANs 10, 20, 30, 40 and 99 (configured in D2).
+
+## Address layout (every subnet)
+
+| Range | Use | Example |
+| --- | --- | --- |
+| .1 | Gateway (DPE-FW01) | 10.10.30.1 |
+| .2 – .9 | Network gear (switch, future access points) | DPE-SW01 10.10.10.2 |
+| .10 – .49 | Static servers and infrastructure | DPE-DC01 10.10.20.10 |
+| .50 – .99 | DHCP reservations (fixed devices) | DPE-ADM01 10.10.10.50 |
+| .100 – .199 | DHCP pool | DPE-WS01 |
+| .200 – .254 | Spare (future growth, test devices) | None |
+
+## Address assignments
+
+| Device | VLAN | IP | Type | Notes |
+| --- | --- | --- | --- | --- |
+| DPE-FW01 | All | 10.10.x.1 | Static | One VLAN interface per subnet on the trunk |
+| DPE-SW01 | 10 | 10.10.10.2 | Static | Switch management (D2) |
+| DPE-HV01 | 10 | 10.10.10.10 | Static | Hyper-V host management (S1) |
+| DPE-HV01-BMC | 10 | 10.10.10.11 | Static | Out-of-band console (SV1/SV3) |
+| DPE-ADM01 | 10 | 10.10.10.50 | Reservation | Admin workstation (S9) |
+| DPE-DC01 | 20 | 10.10.20.10 | Static | AD DS, DNS, DHCP (S5) |
+| DPE-DC02 | 20 | 10.10.20.11 | Static | Stretch goal |
+| DPE-FS01 | 20 | 10.10.20.20 | Static | File server (W1) |
+| DPE-NAS01 | 20 | 10.10.20.30 | Static | TrueNAS backup repository (W2) |
+| DPE-BKP01 | 20 | 10.10.20.40 | Static | Veeam B&R Community Edition (W2) |
+| DPE-WS01 | 30 | DHCP pool | Dynamic | User workstation (S9) |
+| DPE-WS02 | 30 | DHCP pool | Dynamic | User workstation (S9) |
+| Plotter | 40 | 10.10.40.50 | Reservation | Future physical device; address held |
+| Copier | 40 | 10.10.40.51 | Reservation | Future physical device; address held |
+| DPE-FW01 WAN | Home LAN | DHCP from home router | Dynamic | 192.168.0.0/24; address recorded in S3 |
+
+## DHCP scopes (built in S7)
+
+| Scope | Pool | Lease | 003 Router | 006 DNS | 015 Domain |
+| --- | --- | --- | --- | --- | --- |
+| MGMT 10 | 10.10.10.100 – .199 | 8 days | 10.10.10.1 | 10.10.20.10 | ad.desertpeakeng.com |
+| USERS 30 | 10.10.30.100 – .199 | 8 days | 10.10.30.1 | 10.10.20.10 | ad.desertpeakeng.com |
+| PRINT/VOIP 40 | 10.10.40.100 – .199 | 8 days | 10.10.40.1 | 10.10.20.10 | ad.desertpeakeng.com |
+| GUEST 99 (on DPE-FW01) | 10.10.99.100 – .199 | 4 hours | 10.10.99.1 | 10.10.99.1 (OPNsense Unbound) | None |
+
+DNS option 006 adds 10.10.20.11 if the DPE-DC02 stretch goal is built. Guest DNS resolves public names only and never queries DPE-DC01.
+
+## Switch port plan (DPE-SW01, TP-Link TL-SG2008P, configured in D2)
+
+| Port | PoE+ | Mode | VLAN | Connected to |
+| --- | --- | --- | --- | --- |
+| 1 | Yes | Access | 40 | Desk phone (future) |
+| 2 | Yes | Access | 40 | Plotter or copier (future) |
+| 3 | Yes | Access | 30 | Test laptop or DPE-PC01 (stretch) |
+| 4 | Yes | Access | 99 | Guest test device |
+| 5 | No | Access | 10 | Admin laptop (management access) |
+| 6 | No | Access | 10 | DPE-HV01 BMC |
+| 7 | No | Shut down | None | Spare |
+| 8 | No | Trunk (tagged) | 10, 20, 30, 40, 99 | DPE-HV01 NIC 1 (lab vSwitch) |
+
+DPE-HV01 NIC 2 connects directly to the home router for DPE-FW01's WAN and does not pass through DPE-SW01.
+
+## Diagrams
+
+See [Network Topology](topology.md) for the physical and logical diagrams.
+
+## Open items
+
+| Item | Decided in |
+| --- | --- |
+| Which server NICs become NIC 1 (trunk) and NIC 2 (WAN) | SV1 (hardware inventory) |
+| How the admin PC reaches VLAN 10 for management (access port 5 or a firewall rule) | D4 (firewall matrix) |
+| DPE-FW01 WAN address on the home LAN | S3 |
+
+## References
+
+- [IEEE 802.1Q VLAN tagging overview (Microsoft Learn: Hyper-V VLANs)](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/plan/plan-hyper-v-networking-in-windows-server)
+- [RFC 1918: Address Allocation for Private Internets](https://www.rfc-editor.org/rfc/rfc1918)
+- [OPNsense documentation: VLANs](https://docs.opnsense.org/manual/other-interfaces.html)
+- [DHCP options (Microsoft Learn)](https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top)

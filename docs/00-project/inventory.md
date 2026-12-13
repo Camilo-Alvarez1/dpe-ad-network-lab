@@ -1,8 +1,8 @@
 # Inventory
 
-> **Session:** P3 · **Date:** Dec 12, 2026 · **Status:** In progress (updated as each asset is built)
+> **Session:** P3 · **Date:** Dec 12, 2026 (IP plan applied in D1) · **Status:** In progress (updated as each asset is built)
 
-Every physical and virtual asset in the Desert Peak Engineering lab, with its role, size, network location and status. Names follow the Company-Role-Number standard (`DPE-<ROLE><NN>`). Planned IP addresses follow the preliminary VLAN plan and are finalized in the IP plan (D1).
+Every physical and virtual asset in the Desert Peak Engineering lab, with its role, size, network location and status. Names follow the Company-Role-Number standard (`DPE-<ROLE><NN>`). Planned IP addresses follow the [IP Plan](../01-design/ip-plan.md) (D1).
 
 | Status | Meaning |
 | --- | --- |
@@ -31,9 +31,9 @@ Every physical and virtual asset in the Desert Peak Engineering lab, with its ro
 | DPE-FS01 | File server (department network drives) | 2 / 4 GB / 60 GB OS + 100 GB data | 20 SERVERS | 10.10.20.20 | Windows Server 2025 eval | Planned |
 | DPE-NAS01 | Backup repository (TrueNAS) | 2 / 8 GB / 32 GB boot + 200 GB data | 20 SERVERS | 10.10.20.30 | TrueNAS | Planned |
 | DPE-BKP01 | Backup server (Veeam B&R Community Edition) | 2 / 8 GB / 80 GB | 20 SERVERS | 10.10.20.40 | Windows Server 2025 eval | Planned |
-| DPE-ADM01 | Admin workstation, the only machine allowed to RDP to servers | 2 / 4 GB / 64 GB | 10 MGMT | DHCP reservation | Windows 11 Enterprise eval | Planned |
-| DPE-WS01 | User workstation | 2 / 4 GB / 64 GB | 30 USERS | DHCP | Windows 11 Enterprise eval | Planned |
-| DPE-WS02 | User workstation | 2 / 4 GB / 64 GB | 30 USERS | DHCP | Windows 11 Enterprise eval | Planned |
+| DPE-ADM01 | Admin workstation, the only machine allowed to RDP to servers | 2 / 4 GB / 64 GB | 10 MGMT | 10.10.10.50 (DHCP reservation) | Windows 11 Enterprise eval | Planned |
+| DPE-WS01 | User workstation | 2 / 4 GB / 64 GB | 30 USERS | DHCP (.100–.199) | Windows 11 Enterprise eval | Planned |
+| DPE-WS02 | User workstation | 2 / 4 GB / 64 GB | 30 USERS | DHCP (.100–.199) | Windows 11 Enterprise eval | Planned |
 
 !!! warning "Known risk: backup repository on the same host"
     DPE-NAS01 runs on the same physical host it protects. If DPE-HV01 fails, the primary backups go with it; only the DPE-USB01 copy survives. A production deployment puts the repository on separate NAS hardware and adds an offsite or cloud copy. See the backup design (W2).

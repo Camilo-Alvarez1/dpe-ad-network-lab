@@ -6,4 +6,5 @@ The design section holds what was decided before anything was built: who the cli
 | --- | --- | --- |
 | [Company Brief](company-brief.md) | Desert Peak Engineering: business, staff, requirements, success criteria | P3 |
 | [Architecture Decision Records](adr/index.md) | Every significant design decision and its trade-offs | P3 onward |
-| IP Plan and Topology | VLANs, subnets, physical and logical diagrams | D1 |
+| [IP Plan](ip-plan.md) | VLANs, subnets, address blocks, DHCP scopes, switch ports | D1 |
+| [Network Topology](topology.md) | Physical and logical diagrams with the VLAN color legend | D1 |
