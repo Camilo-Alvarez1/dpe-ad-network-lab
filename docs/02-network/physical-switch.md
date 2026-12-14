@@ -20,6 +20,16 @@ Related ADR: [ADR-002: VLAN and IP addressing design](../01-design/adr/adr-002-v
 | Access | HTTPS (443) and SSH v2 (22) only; HTTP and Telnet disabled |
 | Admin account | `dpe-netadmin` (factory `admin` replaced at first login; password in Bitwarden) |
 
+### Unboxing and placement
+
+![Sealed Omada SG2008P retail box: 8-port Gigabit, 4 PoE+ ports, 62 W PoE budget](../assets/img/d2-photo-box-sealed.jpg)
+
+![Box opened: switch, power adapter and power cord in the tray (box label with serial, MAC and device key blurred)](../assets/img/d2-photo-unboxed.jpg)
+
+![DPE-SW01 powered on for the first time, power LED green](../assets/img/d2-photo-switch-powered.jpg)
+
+![DPE-SW01 in place in the home office, below the PC it is cabled to (PC label blurred)](../assets/img/d2-photo-installed.jpg)
+
 ## Design decisions
 
 | Decision | Choice | Why |
