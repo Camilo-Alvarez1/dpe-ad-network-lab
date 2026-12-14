@@ -1,6 +1,6 @@
 # Inventory
 
-> **Session:** P3 · **Date:** Dec 12, 2026 (IP plan applied in D1) · **Status:** In progress (updated as each asset is built)
+> **Session:** P3 · **Date:** Dec 12, 2026 (IP plan applied in D1; DPE-SW01 built in D2, Dec 13) · **Status:** In progress (updated as each asset is built)
 
 Every physical and virtual asset in the Desert Peak Engineering lab, with its role, size, network location and status. Names follow the Company-Role-Number standard (`DPE-<ROLE><NN>`). Planned IP addresses follow the [IP Plan](../01-design/ip-plan.md) (D1).
 
@@ -17,7 +17,7 @@ Every physical and virtual asset in the Desert Peak Engineering lab, with its ro
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DPE-HV01 | Hypervisor host | Decommissioned server (recorded in SV1) | Recorded in SV1. All VMs together need about 48 GB RAM | 10 MGMT | 10.10.10.10 | Windows Server 2025 eval + Hyper-V | Planned |
 | DPE-HV01-BMC | Out-of-band management | Built into DPE-HV01 | None | 10 MGMT | 10.10.10.11 | Recorded in SV1 | Planned |
-| DPE-SW01 | Managed switch | TP-Link TL-SG2008P | 8x 1 GbE (4 PoE+), 802.1Q, web and CLI | 10 MGMT | 10.10.10.2 | Recorded in D2 | Planned |
+| DPE-SW01 | Managed switch | Omada (TP-Link) SG2008P, HW v3.36 | 8x 1 GbE (4 PoE+, 62 W), 802.1Q, HTTPS + SSH | 10 MGMT | 10.10.10.2 | Firmware 3.30.6 Build 20260509 | Built (D2) |
 | DPE-USB01 | Offline backup copy | WD Elements 2 TB portable | 2 TB, USB 3.0 | None | None | None | Planned |
 | DPE-PC01 | Spare physical workstation | Recorded when added | Recorded when added | 30 USERS | DHCP | Windows 11 | Stretch |
 

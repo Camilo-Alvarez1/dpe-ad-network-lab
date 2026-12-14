@@ -19,9 +19,9 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | P1 | Repo and docs site live | Done · [Journal](../06-journal/2026-12-10-p1.md) |
 | P2 | Capture and publish workflow | Done · [Workflow](workflow.md) |
 | P3 | Company brief and templates | Done · [Company Brief](../01-design/company-brief.md) |
-| D1 | Network design and diagrams | Next |
-| D2 | Switch configuration | Planned |
-| D3 | AD design and scripts | Planned |
+| D1 | Network design and diagrams | Done · [IP Plan](../01-design/ip-plan.md) |
+| D2 | Switch configuration | Done · [Physical Switch](../02-network/physical-switch.md) |
+| D3 | AD design and scripts | Next |
 | D4 | Test plan, firewall matrix, GPO design | Planned |
 | SV1 | Receive and inventory the server | When the server arrives |
 | SV2 | Physical cleaning | When the server arrives |

@@ -74,8 +74,12 @@ nav:
           - 01-design/adr/index.md
           - "ADR-002: VLAN and IP Design": 01-design/adr/adr-002-vlan-ip-design.md
           - ADR Template: 01-design/adr/adr-template.md
+  - Network:
+      - 02-network/index.md
+      - Physical Switch: 02-network/physical-switch.md
   - Journal:
       - 06-journal/index.md
+      - "D2 · Dec 13, 2026": 06-journal/2026-12-13-d2.md
       - "D1 · Dec 12, 2026": 06-journal/2026-12-12-d1.md
       - "P3 · Dec 12, 2026": 06-journal/2026-12-12-p3.md
       - "P2 · Dec 11, 2026": 06-journal/2026-12-11-p2.md
