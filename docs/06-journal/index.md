@@ -4,6 +4,7 @@ A short log for every session: what got done, what I learned and what's next. Ne
 
 | Date | Session | Entry |
 | --- | --- | --- |
+| Dec 19, 2026 | D3 | [AD Design and Scripts](2026-12-19-d3.md) |
 | Dec 13, 2026 | D2 | [Switch Configuration](2026-12-13-d2.md) |
 | Dec 12, 2026 | D1 | [Network Design and Diagrams](2026-12-12-d1.md) |
 | Dec 12, 2026 | P3 | [Company Brief and Templates](2026-12-12-p3.md) |

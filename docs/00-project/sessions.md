@@ -21,8 +21,8 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | P3 | Company brief and templates | Done · [Company Brief](../01-design/company-brief.md) |
 | D1 | Network design and diagrams | Done · [IP Plan](../01-design/ip-plan.md) |
 | D2 | Switch configuration | Done · [Physical Switch](../02-network/physical-switch.md) |
-| D3 | AD design and scripts | Next |
-| D4 | Test plan, firewall matrix, GPO design | Planned |
+| D3 | AD design and scripts | Done · [AD Design](../03-identity/ad-design.md) |
+| D4 | Test plan, firewall matrix, GPO design | Next |
 | SV1 | Receive and inventory the server | When the server arrives |
 | SV2 | Physical cleaning | When the server arrives |
 | SV3 | Firmware, wipe and RAID | When the server arrives |

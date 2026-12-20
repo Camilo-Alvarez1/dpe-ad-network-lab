@@ -1,0 +1,26 @@
+EmployeeID,FirstName,LastName,Username,Department,Title,Manager,ExtraGroups
+DPE1001,Catherine,Vaughn,catherine.vaughn,Admin,Managing Partner,,GG-Leadership;GG-Partners
+DPE1002,Denise,Holloway,denise.holloway,Admin,Office Manager,catherine.vaughn,GG-HelpDesk
+DPE1003,Aaron,Feldman,aaron.feldman,Admin,HR Generalist,catherine.vaughn,
+DPE1004,Jasmine,Carter,jasmine.carter,Admin,Receptionist,denise.holloway,
+DPE1005,Noah,Sinclair,noah.sinclair,Admin,Marketing Coordinator,catherine.vaughn,
+DPE1006,Elena,Vasquez,elena.vasquez,Admin,Project Coordinator,denise.holloway,
+DPE1101,Marcus,Delgado,marcus.delgado,Engineering,Principal Engineer,catherine.vaughn,GG-Leadership
+DPE1102,Priya,Natarajan,priya.natarajan,Engineering,Project Engineer (PE),marcus.delgado,
+DPE1103,Owen,Whitfield,owen.whitfield,Engineering,Project Engineer (PE),marcus.delgado,
+DPE1104,Lena,Kowalski,lena.kowalski,Engineering,Project Engineer (PE),marcus.delgado,
+DPE1105,Darnell,Brooks,darnell.brooks,Engineering,Project Engineer (PE),marcus.delgado,
+DPE1106,Sofia,Ramirez,sofia.ramirez,Engineering,Design Engineer (EIT),priya.natarajan,
+DPE1107,Ethan,Nakamura,ethan.nakamura,Engineering,Design Engineer (EIT),priya.natarajan,
+DPE1108,Hannah,Okafor,hannah.okafor,Engineering,Design Engineer (EIT),owen.whitfield,
+DPE1109,Lucas,Bergstrom,lucas.bergstrom,Engineering,Design Engineer (EIT),lena.kowalski,
+DPE1110,Maya,Patel,maya.patel,Engineering,Design Engineer (EIT),darnell.brooks,
+DPE1111,Liam,O'Connor,liam.oconnor,Engineering,Design Engineer (EIT),darnell.brooks,
+DPE1112,Gabriel,Reyes,gabriel.reyes,Engineering,CAD Drafter,owen.whitfield,
+DPE1113,Chloe,Anderson,chloe.anderson,Engineering,CAD Drafter,lena.kowalski,
+DPE1114,Isaac,Montoya,isaac.montoya,Engineering,CAD Drafter,priya.natarajan,
+DPE1115,Rosa,Jimenez,rosa.jimenez,Engineering,Field Inspector,marcus.delgado,
+DPE1201,Robert,Tanaka,robert.tanaka,Accounting,Controller,catherine.vaughn,
+DPE1202,Grace,Mbeki,grace.mbeki,Accounting,AP/AR Specialist,robert.tanaka,
+DPE1203,Kevin,Lindqvist,kevin.lindqvist,Accounting,AP/AR Specialist,robert.tanaka,
+DPE1204,Amanda,Pierce,amanda.pierce,Accounting,Payroll and Billing Clerk,robert.tanaka,
