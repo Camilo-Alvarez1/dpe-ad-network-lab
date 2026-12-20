@@ -18,7 +18,7 @@ A decommissioned server rebuilt as a Hyper-V host, running a complete network an
 | Area | Components |
 | --- | --- |
 | Host | DPE-HV01: Windows Server 2025 with Hyper-V |
-| Network | DPE-SW01 (TP-Link TL-SG2008P), DPE-FW01 (OPNsense), VLANs 10 MGMT, 20 SERVERS, 30 USERS, 40 PRINT/VOIP, 99 GUEST |
+| Network | DPE-SW01 (TP-Link Omada SG2008P), DPE-FW01 (OPNsense), VLANs 10 MGMT, 20 SERVERS, 30 USERS, 40 PRINT/VOIP, 99 GUEST |
 | Identity | DPE-DC01: AD DS for `ad.desertpeakeng.com`, DNS, DHCP |
 | Endpoints | DPE-WS01, DPE-WS02, DPE-ADM01 (Windows 11 Enterprise), Group Policy, Windows LAPS |
 | Storage and backup | DPE-FS01 file server, DPE-NAS01 (TrueNAS), DPE-BKP01 (Veeam B&R Community Edition), DPE-USB01 offline copy |

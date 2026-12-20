@@ -13,7 +13,7 @@ Related ADR: [ADR-002: VLAN and IP addressing design](../01-design/adr/adr-002-v
 | Item | Value |
 | --- | --- |
 | Name | DPE-SW01 |
-| Model | Omada (TP-Link) SG2008P, hardware v3.36 (shown by the switch as "SG2008P 3.30") |
+| Model | TP-Link Omada SG2008P, hardware v3.36 (shown by the switch as "SG2008P 3.30"; sold as TL-SG2008P on the order) |
 | Ports | 8x 1 GbE copper; PoE+ on ports 1–4 (62 W total) |
 | Firmware | 3.30.6 Build 20260509 Rel.23533 (upgraded from 3.30.0) |
 | Management | 10.10.10.2/24 on VLAN 10 (interface `MGMT`), default route to 10.10.10.1 |
@@ -28,7 +28,9 @@ Related ADR: [ADR-002: VLAN and IP addressing design](../01-design/adr/adr-002-v
 
 ![DPE-SW01 powered on for the first time, power LED green](../assets/img/d2-photo-switch-powered.jpg)
 
-![DPE-SW01 in place in the home office, below the PC it is cabled to (PC label blurred)](../assets/img/d2-photo-installed.jpg)
+![DPE-SW01 on its shelf in the home office with power and the admin PC's Ethernet connected](../assets/img/d2-photo-installed.jpg)
+
+The remaining cables (trunk to the Hyper-V host on port 8, BMC on port 6) go in during S2 and SV1.
 
 ## Design decisions
 
@@ -50,7 +52,7 @@ Related ADR: [ADR-002: VLAN and IP addressing design](../01-design/adr/adr-002-v
 | 2 | 40 PRINT/VOIP | Access, PVID 40 | Yes | `V40 PRINT-VOIP access (PoE)` | Plotter / copier |
 | 3 | 30 USERS | Access, PVID 30 | Yes | `V30 USERS access (PoE)` | Test laptop / spare PC |
 | 4 | 99 GUEST | Access, PVID 99 | Yes | `V99 GUEST access (PoE)` | Guest device |
-| 5 | 10 MGMT | Access, PVID 10 | No | `V10 MGMT admin PC` | Admin PC |
+| 5 | 10 MGMT | Access, PVID 10 | No | `V10 MGMT admin PC` | Admin PC (Desktop-76) |
 | 6 | 10 MGMT | Access, PVID 10 | No | `V10 MGMT HV01 BMC` | DPE-HV01 BMC |
 | 7 | (1) | **Shut down** | No | `UNUSED - shut down` | Nothing |
 | 8 | 10, 20, 30, 40, 99 | Trunk, all tagged | No | `TRUNK to DPE-HV01 NIC1 (10,20,30,40,99)` | DPE-HV01 NIC 1 |
@@ -181,7 +183,7 @@ SSH v2 on (v1 off) with AES-CTR ciphers and SHA-2 MACs. HTTPS on. HTTP and Telne
 
 The clock was set from the admin PC (NTP comes in S3). The running config was exported to a private folder, and a scrubbed copy is published: [dpe-sw01-config-2026-12-13.scrubbed.cfg](configs/dpe-sw01-config-2026-12-13.scrubbed.cfg). The only secret in the export was the admin password hash, now replaced with `<REDACTED>`.
 
-![System Time: synchronized with the PC's clock](../assets/img/d2-system-time.png)
+![System Time after Apply: synchronized with the admin PC's clock, showing Dec 20, 2026](../assets/img/d2-system-time-synced.png)
 
 ## Validation
 
@@ -189,13 +191,13 @@ The clock was set from the admin PC (NTP comes in S3). The running config was ex
 | --- | --- | --- |
 | `Test-Connection 10.10.10.2` from port 5 (VLAN 10) | Replies | ✅ Replies, 3–15 ms |
 | Internet from the admin PC over Wi-Fi with 10.10.10.49 on Ethernet | No conflict | ✅ `1.1.1.1` replies |
-| SSH `ssh dpe-netadmin@10.10.10.2`, then `enable`, `show system-info` | Login, fw 3.30.6 | ✅ |
+| SSH `ssh dpe-netadmin@10.10.10.2`, then `enable`, `show system-info` | Login, fw 3.30.6 | ✅ Login OK; `show system-info` reports firmware 3.30.6 Build 20260509 |
 | `Test-NetConnection 10.10.10.2 -Port 443` / `-Port 22` | True / True | ✅ True / True |
 | `-Port 23` (Telnet) | False | ✅ False |
 | `curl.exe -s http://10.10.10.2` | No login page | ✅ Only a script redirect to `https://10.10.10.2:443` (HTTP management is off; port 80 serves the redirect) |
 | Running config | `no ip routing`, `no ip http server`, `telnet disable`, port 7 `shutdown` | ✅ All present |
 
-![SSH session: show system-info after enable (host key fingerprint, MAC and serial redacted)](../assets/img/d2-ssh-system-info.png)
+![SSH session: show system-info after enable, firmware 3.30.6 and the synchronized clock (MAC and serial redacted)](../assets/img/d2-ssh-system-info-synced.png)
 
 ![Port tests: 80, 443 and 22 open; port 80 only redirects to HTTPS](../assets/img/d2-port-tests.png)
 
@@ -208,9 +210,17 @@ Trunk tagging and end-to-end VLAN reachability are tested in S2–S3, once DPE-H
 - **Factory IP = home gateway.** The fallback 192.168.0.1 matches the home router. Keep the switch off the home network and reach it over a direct cable with Wi-Fi off, then move it to the lab range right away.
 - **Firmware didn't take after "Upgrade".** On this dual-image switch the new image lands in the backup slot unless the reboot box is ticked. Boot Config shows both versions.
 - **Moving management VLANs** needs an overlap-free path: a transit address on the old interface, the new interface proven from a second port, then the flip.
-- **The default VLAN can't be emptied** while a port belongs to no other VLAN. A shut-down port in VLAN 1 is the accepted state. A parking VLAN (for example 999, no IP) would remove it entirely; that decision is open.
+- **The default VLAN can't be emptied** while a port belongs to no other VLAN. A shut-down port in VLAN 1 is the accepted state. A parking VLAN (for example 999, no IP) would remove it entirely; that decision is listed under Open items.
 - **`show` commands fail as "Bad command"** in user mode. Run `enable` first.
 - **Port 80 still answers** with HTTP disabled, but only with a redirect page. Checking with `curl` proved no login is served over HTTP.
+
+## Open items
+
+| Item | Decided in |
+| --- | --- |
+| Move port 7 to a parking VLAN (for example 999, no IP interface) so VLAN 1 holds no ports at all, or keep it shut down in VLAN 1 | S11 (hardening review) |
+| NTP from DPE-FW01 instead of the PC clock | S3 |
+| Trunk tagging and end-to-end VLAN reachability | S2–S3 |
 
 ## References
 

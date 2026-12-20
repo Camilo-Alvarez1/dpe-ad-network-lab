@@ -13,7 +13,7 @@ P0 puts everything in place that the build depends on before the server arrives:
 | Project identity | A dedicated Outlook.com mailbox for every lab account | Keeps personal accounts out of a public portfolio project. Any account can be handed over or closed without touching personal mail |
 | Secrets | Bitwarden (free plan), folder `Rock 1 - DPE Lab`, two-step login with an authenticator app | Zero-knowledge, independently audited, free. Secrets never go in the repo, in chat or in a text file |
 | Domain | `desertpeakeng.com` at Cloudflare Registrar; AD domain will be `ad.desertpeakeng.com` | At-cost pricing, WHOIS redaction by default. An AD domain under an owned public domain can never collide with someone else's DNS |
-| Lab switch | TP-Link TL-SG2008P (DPE-SW01) | 802.1Q VLANs, web and CLI management, fanless. The PoE+ model adds four powered ports for a future access point or phone (VLAN 40) |
+| Lab switch | TP-Link Omada SG2008P (DPE-SW01; listed as TL-SG2008P when ordered) | 802.1Q VLANs, web and CLI management, fanless. The PoE+ model adds four powered ports for a future access point or phone (VLAN 40) |
 | Off-server backup copy | WD Elements 2 TB portable drive (DPE-USB01), owned by the lab | A dedicated drive can be wiped, labelled and stored away from the server between copy jobs |
 | Firewall image | OPNsense 26.7 (dvd, amd64) | Current Community Edition release at download time |
 | NAS image | TrueNAS Community Edition 25.10.8 "Goldeye" | Latest stable point release. TrueNAS 26 was still in beta, and a backup repository should not run beta software |
@@ -27,7 +27,7 @@ DPE-HV01 is a decommissioned server; its full spec table is recorded in session 
 
 | Item | Model | Qty | Used for | Session |
 | --- | --- | --- | --- | --- |
-| Managed switch (DPE-SW01) | TP-Link TL-SG2008P, 8x 1 GbE, 4 PoE+ (62 W) | 1 | VLAN trunk to the host, access ports for physical devices | D2 |
+| Managed switch (DPE-SW01) | TP-Link Omada SG2008P, 8x 1 GbE, 4 PoE+ (62 W) | 1 | VLAN trunk to the host, access ports for physical devices | D2 |
 | Patch cables | Cable Matters Cat6, 3 ft | 5 | Host to switch, switch to home router and laptop | D2, S2 |
 | Portable USB drive (DPE-USB01) | WD Elements 2 TB (WDBU6Y0020BBK) | 1 | Veeam copy job target, stored offline | W2, W3 |
 | Compressed gas duster | Dust-Off 10 oz | 2 | Server cleaning | SV2 |
@@ -41,7 +41,7 @@ DPE-HV01 is a decommissioned server; its full spec table is recorded in session 
 Session codes: **D** = design, **SV** = server prep, **S** = build, **W** = storage and backup. The [session key](sessions.md) lists every session and what it delivers.
 
 === "Switch"
-    ![TP-Link TL-SG2008P managed switch](../assets/img/p0-gear-switch.png)
+    ![TP-Link Omada SG2008P managed switch](../assets/img/p0-gear-switch.png)
 === "Cables"
     ![Cable Matters Cat6 patch cables](../assets/img/p0-gear-cat6-cables.png)
 === "USB drive"
@@ -90,7 +90,7 @@ Session codes: **D** = design, **SV** = server prep, **S** = build, **W** = stor
 
     ![Bitwarden two-step login enabled with an authenticator app](../assets/img/p0-bitwarden-2fa.png)
 
-    ![Lab entries in the Rock 1 - DPE Lab folder (usernames hidden)](../assets/img/p0-bitwarden-lab-folder.png)
+    ![Lab entries in the Rock 1 - DPE Lab folder (usernames and one unused account name hidden)](../assets/img/p0-bitwarden-lab-folder.png)
 
 3. Create the Cloudflare account, enable 2FA, and register `desertpeakeng.com` for one year with auto-renew on.
 

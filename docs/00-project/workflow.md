@@ -27,6 +27,9 @@ flowchart TB
     approve --> publish
 ```
 
+!!! info "How I use AI in this project"
+    I use Claude, an AI assistant, as a working partner: it drafts pages from my session notes, suggests commands, and does a first check of every screenshot for sensitive data. I run every command, review and edit every page, and approve every image myself. Sessions move quickly because of that drafting help, not because work is skipped; each claim on this site is backed by command output or a screenshot from my own lab.
+
 ## Design decisions
 
 | Decision | Choice | Why |
@@ -70,7 +73,7 @@ Photos are downloaded from icloud.com (right-click the photo, Download, save to 
 
 ### 3. Review and approve
 
-1. Claude reviews each raw capture for secrets: passwords, tokens, email addresses, serial numbers, MAC addresses, personal folders.
+1. Each raw capture is checked for secrets: passwords, tokens, email addresses, serial numbers, MAC addresses, personal folders. Claude does a first visual pass and flags anything to crop or blur; I make the final call before approving.
 2. The capture is cropped or blurred if needed and saved as `<session>-<topic>.png` in `C:\Lab\screenshots\redacted` (or `C:\Lab\photos\redacted`).
 3. The approve script copies it into the repo:
 
@@ -109,11 +112,11 @@ $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" 
 Register-ScheduledTask -TaskName 'DPE Lab - Nightly Publish' -Action $action -Trigger $trigger -Settings $settings -Principal $principal
 ```
 
-![DPE Lab - Nightly Publish task properties](../assets/img/p2-task-scheduler.png)
+![DPE Lab - Nightly Publish: daily at 10:00 PM, runs as camil only when signed in, configured for Windows 10](../assets/img/p2-task-scheduler-fixed.png)
 
 ### 5. draw.io desktop
 
-draw.io 32.8.0 is downloaded from the official GitHub release into `C:\Lab\installers`, its Authenticode signature is checked, and it is installed for the current user only. Diagrams are saved to the device as `.drawio.svg` in `docs/assets/diagrams`.
+draw.io 32.8.0 is downloaded from the official GitHub release into `C:\Lab\installers`, its Authenticode signature is checked, and it is installed for the current user only. Diagrams are saved as editable `.drawio.svg` files in `docs/assets/diagrams`.
 
 ```powershell
 $rel   = Invoke-RestMethod https://api.github.com/repos/jgraph/drawio-desktop/releases/latest
@@ -123,8 +126,6 @@ Get-AuthenticodeSignature "C:\Lab\installers\$($asset.name)" | Select-Object Sta
 ```
 
 ![draw.io installer signature valid](../assets/img/p2-drawio-download.png)
-
-![draw.io desktop open](../assets/img/p2-drawio-installed.png)
 
 ## Validation
 

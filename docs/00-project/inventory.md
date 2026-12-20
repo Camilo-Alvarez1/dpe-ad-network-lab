@@ -1,12 +1,13 @@
 # Inventory
 
-> **Session:** P3 · **Date:** Dec 12, 2026 (IP plan applied in D1; DPE-SW01 built in D2, Dec 13) · **Status:** In progress (updated as each asset is built)
+> **Session:** P3 · **Date:** Dec 12, 2026 (IP plan applied in D1; DPE-SW01 built in D2, Dec 13; interim host added Dec 19) · **Status:** In progress (updated as each asset is built)
 
 Every physical and virtual asset in the Desert Peak Engineering lab, with its role, size, network location and status. Names follow the Company-Role-Number standard (`DPE-<ROLE><NN>`). Planned IP addresses follow the [IP Plan](../01-design/ip-plan.md) (D1).
 
 | Status | Meaning |
 | --- | --- |
 | Planned | In the design, not built yet |
+| Received | Hardware on hand, not configured yet |
 | Built | Installed and configured |
 | Verified | Built and proven by the validation checklist |
 | Stretch | Optional, not part of the rock |
@@ -17,11 +18,14 @@ Every physical and virtual asset in the Desert Peak Engineering lab, with its ro
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DPE-HV01 | Hypervisor host | Decommissioned server (recorded in SV1) | Recorded in SV1. All VMs together need about 48 GB RAM | 10 MGMT | 10.10.10.10 | Windows Server 2025 eval + Hyper-V | Planned |
 | DPE-HV01-BMC | Out-of-band management | Built into DPE-HV01 | None | 10 MGMT | 10.10.10.11 | Recorded in SV1 | Planned |
-| DPE-SW01 | Managed switch | Omada (TP-Link) SG2008P, HW v3.36 | 8x 1 GbE (4 PoE+, 62 W), 802.1Q, HTTPS + SSH | 10 MGMT | 10.10.10.2 | Firmware 3.30.6 Build 20260509 | Built (D2) |
-| DPE-USB01 | Offline backup copy | WD Elements 2 TB portable | 2 TB, USB 3.0 | None | None | None | Planned |
+| DPE-SW01 | Managed switch | TP-Link Omada SG2008P, HW v3.36 | 8x 1 GbE (4 PoE+, 62 W), 802.1Q, HTTPS + SSH | 10 MGMT | 10.10.10.2 | Firmware 3.30.6 Build 20260509 | Built (D2) |
+| DPE-USB01 | Offline backup copy | WD Elements 2 TB portable | 2 TB, USB 3.0 | None | None | None | Received |
+| Desktop-76 | Admin PC and interim Hyper-V host until MG1 (named exception, see below) | My own desktop PC | 32 GB RAM | 10 MGMT | 10.10.10.49 | Windows 11 + Hyper-V | Built |
 | DPE-PC01 | Spare physical workstation | Recorded when added | Recorded when added | 30 USERS | DHCP | Windows 11 | Stretch |
 
 ## Virtual machines (on DPE-HV01)
+
+Until MG1, the VMs built early (S2–S9) run on Desktop-76 with the same names, VLAN IDs and addresses, then move to DPE-HV01 ([ADR-004](../01-design/adr/adr-004-interim-host.md)). FS01, NAS01 and BKP01 are built directly on DPE-HV01.
 
 | Asset | Role | vCPU / RAM / disk | VLAN | IP (planned) | OS | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -34,6 +38,9 @@ Every physical and virtual asset in the Desert Peak Engineering lab, with its ro
 | DPE-ADM01 | Admin workstation, the only machine allowed to RDP to servers | 2 / 4 GB / 64 GB | 10 MGMT | 10.10.10.50 (DHCP reservation) | Windows 11 Enterprise eval | Planned |
 | DPE-WS01 | User workstation | 2 / 4 GB / 64 GB | 30 USERS | DHCP (.100–.199) | Windows 11 Enterprise eval | Planned |
 | DPE-WS02 | User workstation | 2 / 4 GB / 64 GB | 30 USERS | DHCP (.100–.199) | Windows 11 Enterprise eval | Planned |
+
+!!! note "Named exception: Desktop-76"
+    Desktop-76 is my own PC, not a Desert Peak Engineering asset, so it keeps its own name instead of a `DPE-<ROLE><NN>` name. It sits on VLAN 10 at `10.10.10.49`, the last address of the `.10–.49` infrastructure block, because during the interim build it *is* infrastructure: it hosts the lab VMs. After MG1 it stays only as the admin PC on switch port 5. See the [IP Plan](../01-design/ip-plan.md#named-exception-desktop-76).
 
 !!! warning "Known risk: backup repository on the same host"
     DPE-NAS01 runs on the same physical host it protects. If DPE-HV01 fails, the primary backups go with it; only the DPE-USB01 copy survives. A production deployment puts the repository on separate NAS hardware and adds an offsite or cloud copy. See the backup design (W2).

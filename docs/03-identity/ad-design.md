@@ -1,6 +1,6 @@
 # Active Directory Design
 
-> **Session:** D3 · **Date:** Dec 19, 2026 · **Status:** Complete
+> **Session:** D3 · **Date:** Dec 19, 2026 (diagrams redrawn Dec 20) · **Status:** Complete
 
 ## Summary
 
@@ -30,10 +30,13 @@ Related ADR: [ADR-003: Active Directory domain name](../01-design/adr/adr-003-ad
 
 ### OU tree
 
+<div class="dpe-legend-diagram" markdown>
+
 ```mermaid
-flowchart TB
+%%{init: {"flowchart": {"wrappingWidth": 320, "nodeSpacing": 18, "rankSpacing": 60}}}%%
+flowchart LR
     D["ad.desertpeakeng.com<br/>NetBIOS: DPE"]
-    D --> DC["Domain Controllers<br/>(default) DPE-DC01"]
+    D --> DC["Domain Controllers (default)<br/>DPE-DC01"]
     D --> DPE["OU: DPE"]
     DPE --> U["Users"]
     U --> UE["Engineering · 15"]
@@ -44,68 +47,104 @@ flowchart TB
     C --> CA["Admin Workstations<br/>DPE-ADM01"]
     DPE --> S["Servers<br/>DPE-FS01, DPE-BKP01"]
     DPE --> G["Groups"]
-    G --> GR["Role (GG-)"]
-    G --> GS["Resource (DL-)"]
-    DPE --> AA["Admin Accounts<br/>adm-*"]
-    DPE --> SA["Service Accounts<br/>svc-*"]
+    G --> GR["Role groups (GG-)"]
+    G --> GS["Resource groups (DL-)"]
+    DPE --> AA["Admin Accounts · adm-*"]
+    DPE --> SA["Service Accounts · svc-*"]
     DPE --> X["Disabled"]
-    HD{{"DL-AD-UserPasswordReset<br/>reset password + unlock"}} -. delegated on .-> U
+    classDef dom fill:#FFFFFF,stroke:#1E2B3C,stroke-width:3px,color:#1E2B3C
+    classDef ou fill:#F7F3EE,stroke:#1E2B3C,stroke-width:2px,color:#1E2B3C
+    classDef usr fill:#E3F2E4,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
+    classDef mgmt fill:#EFE6F7,stroke:#6A3D9A,stroke-width:2px,color:#1E2B3C
+    classDef srv fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
+    class D dom
+    class DPE,U,C,G,GR,GS,X ou
+    class UE,UA,UC,CW usr
+    class CA,AA mgmt
+    class DC,S,SA srv
 ```
+
+</div>
+
+The Office Manager's password-reset rights on the `Users` OU come through `DL-AD-UserPasswordReset` (diagram below).
 
 ### Groups and access (AGDLP)
 
+Read left to right: accounts, the global role groups they belong to (`GG-`), the domain local groups those role groups are nested in (`DL-`), and the share permission each domain local group holds. Users never get permissions directly.
+
+<div class="dpe-legend-diagram" markdown>
+
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "nodeSpacing": 14, "rankSpacing": 70}}}%%
 flowchart LR
-    subgraph A["Accounts"]
         EU["Engineering staff"]
-        AU["Admin staff"]
-        CU["Accounting staff"]
-        MP["Managing Partner"]
         PE["Principal Engineer"]
-        OM["Office Manager"]
-    end
-    subgraph G["Global role groups"]
+        AU["Admin staff"]
+        MP["Managing Partner"]
+        CU["Accounting staff"]
         GE["GG-Engineering"]
         GA["GG-Admin"]
-        GC["GG-Accounting"]
         GP["GG-Partners"]
-        GL["GG-Leadership"]
-        GH["GG-HelpDesk"]
-    end
-    subgraph DL["Domain local resource groups"]
+        GC["GG-Accounting"]
         FE["DL-FS-Engineering-RW"]
-        FA["DL-FS-Admin-RW"]
-        FC["DL-FS-Accounting-RW"]
         PRW["DL-FS-Projects-RW"]
         PRO["DL-FS-Projects-RO"]
-        PW["DL-AD-UserPasswordReset"]
-    end
-    subgraph P["Permissions"]
-        SE["Engineering share: Modify"]
-        SA["Admin share: Modify"]
-        SC["Accounting share: Modify, hidden by ABE"]
-        SP1["Projects share: Modify"]
-        SP2["Projects share: Read"]
-        RP["DPE Users OU: reset + unlock"]
-    end
+        FA["DL-FS-Admin-RW"]
+        FC["DL-FS-Accounting-RW"]
+        SE["Engineering: Modify"]
+        SP1["Projects: Modify"]
+        SP2["Projects: Read"]
+        SA["Admin: Modify"]
+        SC["Accounting: Modify<br/>hidden from others by ABE"]
     EU --> GE
-    AU --> GA
-    CU --> GC
-    MP --> GA & GP & GL
-    PE --> GE & GL
-    OM --> GA & GH
-    GE --> FE & PRW
-    GA --> FA & PRO
-    GC --> FC & PRO
-    GP --> FC
-    GH --> PW
+    PE --> GE
+    GE --> FE
+    GE --> PRW
     FE --> SE
-    FA --> SA
-    FC --> SC
     PRW --> SP1
+    AU --> GA
+    MP --> GA
+    GA --> FA
+    GA --> PRO
+    FA --> SA
     PRO --> SP2
-    PW --> RP
+    MP --> GP
+    GP --> FC
+    CU --> GC
+    GC --> PRO
+    GC --> FC
+    FC --> SC
+    classDef acct fill:#E3F2E4,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
+    classDef gg fill:#FFFFFF,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
+    classDef dl fill:#FFFFFF,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
+    classDef perm fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
+    class EU,PE,AU,MP,CU acct
+    class GE,GA,GP,GC gg
+    class FE,PRW,PRO,FA,FC dl
+    class SE,SP1,SP2,SA,SC perm
 ```
+
+</div>
+
+Help Desk delegation follows the same pattern:
+
+<div class="dpe-legend-diagram" markdown>
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart LR
+    OM["Office Manager"] --> GH["GG-HelpDesk"] --> PW["DL-AD-UserPasswordReset"] --> RP["OU: DPE › Users<br/>reset password + unlock only"]
+    classDef acct fill:#E3F2E4,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
+    classDef gg fill:#FFFFFF,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
+    classDef dl fill:#FFFFFF,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
+    classDef perm fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
+    class OM acct
+    class GH gg
+    class PW dl
+    class RP perm
+```
+
+</div>
 
 `GG-Leadership` has no file permissions yet. It exists for leadership-only Group Policy or shares later, without creating a fourth user OU.
 

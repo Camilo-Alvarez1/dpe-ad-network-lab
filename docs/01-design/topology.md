@@ -1,6 +1,6 @@
 # Network Topology
 
-> **Session:** D1 · **Date:** Dec 12, 2026 · **Status:** Complete (design; built in D2, S1–S3)
+> **Session:** D1 · **Date:** Dec 12, 2026 (updated Dec 19: switch label, port 1–2 cabling, interim host) · **Status:** Complete (design; built in D2, S1–S3)
 
 ## Summary
 
@@ -20,11 +20,14 @@ Related ADR: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-design
 | Trunk | Tagged VLANs 10, 20, 30, 40, 99 | Navy (thick line) |
 | WAN | Home LAN, untrusted | Terracotta |
 
-Dashed shapes are planned, future or stretch devices.
+Dashed shapes are planned, future, stretch or interim devices. Select a diagram to open it full size in a new tab.
+
+!!! note "Interim host"
+    These diagrams show the final design on DPE-HV01. Until MG1, the lab VMs run on Desktop-76 instead: its Ethernet moves to trunk port 8, it hosts `vSwitch-LAB`, and DPE-FW01's WAN uses the Hyper-V Default Switch. See [ADR-004](adr/adr-004-interim-host.md). The interim layout gets its own diagram in MG1.
 
 ## Physical topology
 
-![Physical topology: home router to DPE-HV01 NIC 2 for the firewall WAN; DPE-HV01 NIC 1 trunked to DPE-SW01 port 8; BMC on port 6; access ports for phone, plotter, test laptop, guest device and admin laptop](../assets/diagrams/physical-topology.drawio.svg)
+[![Physical topology: home router to DPE-HV01 NIC 2 for the firewall WAN; DPE-HV01 NIC 1 trunked to DPE-SW01 port 8; BMC on port 6; access ports for phone, plotter, test laptop, guest device and the admin PC](../assets/diagrams/physical-topology.drawio.svg)](../assets/diagrams/physical-topology.drawio.svg){ target="_blank" }
 
 | Link | From | To | Carries |
 | --- | --- | --- | --- |
@@ -36,7 +39,7 @@ Dashed shapes are planned, future or stretch devices.
 
 ## Logical network
 
-![Logical network: DPE-FW01 routes between five VLANs (10 MGMT, 20 SERVERS, 30 USERS, 40 PRINT/VOIP, 99 GUEST), each 10.10.VLAN.0/24 with gateway .1, showing each system and its address](../assets/diagrams/logical-network.drawio.svg)
+[![Logical network: DPE-FW01 routes between five VLANs (10 MGMT, 20 SERVERS, 30 USERS, 40 PRINT/VOIP, 99 GUEST), each 10.10.VLAN.0/24 with gateway .1, showing each system and its address, plus Desktop-76 as the interim host](../assets/diagrams/logical-network.drawio.svg)](../assets/diagrams/logical-network.drawio.svg){ target="_blank" }
 
 ## Design decisions
 
@@ -49,8 +52,6 @@ Dashed shapes are planned, future or stretch devices.
 ## Configuration
 
 1. Built both diagrams in draw.io desktop (32.8.0) from the approved IP plan.
-
-    ![Physical topology diagram in draw.io](../assets/img/d1-physical-topology-drawio.png)
 
     ![Logical network diagram in draw.io](../assets/img/d1-logical-network-drawio.png)
 
@@ -66,10 +67,13 @@ Dashed shapes are planned, future or stretch devices.
 
 ![Home subnet check: 192.168.0.0/24 with gateway 192.168.0.1 and no routes into 10.x.x.x](../assets/img/d1-home-subnet-check.png)
 
+*Taken on Dec 12, before the cleanup below: the default route still ran through the old `vEthernet (LabSwitch)` adapter bridged to Wi-Fi. The subnet and the absence of `10.x` routes are what this check proves; the old switch was removed right after.*
+
 ## Troubleshooting / lessons learned
 
 - The admin PC still had an external Hyper-V switch from an earlier lab, bridged onto its Wi-Fi adapter, plus three old VMs. They were removed before the design so nothing from an old lab could collide with the new one.
 - The first diagram draft routed cables through ports and labels. Lining each host NIC up directly above its switch port gives straight, readable cable runs.
+- A site review found the port 1 and port 2 cables sharing one horizontal run, so it was unclear which device used which port. Each now turns at its own height (Dec 19).
 
 ## References
 

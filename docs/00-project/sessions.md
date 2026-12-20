@@ -7,7 +7,8 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | P | Project setup | December 2026 |
 | D | Design | December 2026, no server needed |
 | SV | Server prep | As soon as the server arrives, by Jan 3, 2027 |
-| S | Build | January 2027 |
+| S | Build | January 2027 (S2–S9 can run early on the interim host) |
+| MG | Migration | Right after S1: lab VMs move from the interim host to DPE-HV01 |
 | W | Storage and backup | January 2027, mostly weekends |
 | B | Buffer | Only if needed, before Feb 1, 2027 |
 
@@ -27,7 +28,8 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | SV2 | Physical cleaning | When the server arrives |
 | SV3 | Firmware, wipe and RAID | When the server arrives |
 | S1 | Hyper-V host install | Planned |
-| S2 | Virtual switching | Planned |
+| MG1 | Migrate lab VMs from Desktop-76 (interim host) to DPE-HV01: cold export/import, post-move tests, timed downtime, runbook ([ADR-004](../01-design/adr/adr-004-interim-host.md)) | Planned |
+| S2 | Virtual switching (first on the interim host) | Planned |
 | S3 | Firewall VM | Planned |
 | S4 | Firewall rules and testing | Planned |
 | S5 | Build DPE-DC01 | Planned |
@@ -43,4 +45,20 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | S12 | As-built and demo | Planned |
 | B1 | Buffer | Only if needed |
 
-Each session's page is linked here once it is written.
+Each session's page is linked here once it is written. That makes 28 sessions: P0–P3, D1–D4, SV1–SV3, S1–S12, MG1, W1–W3 and the B1 buffer.
+
+## Weekly milestones
+
+The rock is checked every Monday as **On Track** or **Off Track** against the previous week's milestone. Off Track gets fixed the same night with IDS (Identify the real issue, Discuss options, Solve with one action, an owner and a date).
+
+| # | Week | Sessions | On Track if |
+| --- | --- | --- | --- |
+| M0 | Dec 7–13 | P0, P1 | Gear ordered, domain registered, project accounts with two-step login, installer images downloaded, repo and site live |
+| M1 | Dec 14–20 | P2, P3, D1 | Nightly publish works; company brief, templates and inventory live; IP plan, ADR-002 and both network diagrams published |
+| M2 | Dec 21–27 | D2, D3 | Switch configured with a scrubbed config backup; AD design, scripts and AD diagram published; written OK from work to wipe the server |
+| M3 | Dec 28–Jan 3 | D4, SV1–SV3 | Test plan, firewall matrix and GPO design published; server inventoried, cleaned, wiped and RAID configured (S2 and S3 done on the interim host if the server isn't installed yet) |
+| M4 | Jan 4–10 | S1, MG1 | DPE-HV01 runs Hyper-V; firewall gateways on all five VLANs; VMs moved from the interim host and re-tested; migration runbook published |
+| M5 | Jan 11–17 | S4, S5, S6 | Firewall rules match the matrix and pass their tests; DC01 promoted, `dcdiag` clean; DNS works from every VLAN |
+| M6 | Jan 18–24 | S7, S8, S9, W1, W2 | DHCP on every client VLAN; AD built from scripts; workstations joined; department shares; Veeam backups and USB copy succeed |
+| M7 | Jan 25–31 | S10, S11, W3, S12 (B1 buffer) | GPOs and LAPS validated; validation checklist and break/fix runbooks done; restores timed; as-built, v1.0 and video done |
+

@@ -4,7 +4,7 @@
 
 ## Summary
 
-This is the validation checklist that proves Desert Peak Engineering's environment works and that every item in the rock's Definition of Done is true. Each test has an ID, the exact command or action, the expected result and the session that first runs it. S11 runs the whole list again end to end and records the results on the Validation page (S11); any failure is fixed and re-tested before the rock is called done.
+This is the validation checklist that proves Desert Peak Engineering's environment works and that every item in the rock's [Definition of Done](../00-project/index.md#definition-of-done) is true. Section headings name the Definition of Done items they prove (DoD 1–9). Each test has an ID, the exact command or action, the expected result and the session that first runs it. S11 runs the whole list again end to end and records the results on the Validation page (S11); any failure is fixed and re-tested before the rock is called done.
 
 Related: [Firewall Traffic Matrix](../02-network/firewall-matrix.md) · [Group Policy Design](../04-endpoints/gpo-design.md) · [Company Brief: success criteria](../01-design/company-brief.md#success-criteria)
 
@@ -15,7 +15,7 @@ Related: [Firewall Traffic Matrix](../02-network/firewall-matrix.md) · [Group P
 | Test IDs | `<AREA>-<NN>` (for example `FW-04`) | Runbooks, journal entries and screenshots can point to one exact test |
 | Evidence | Every test produces command output or a screenshot named `<session>-test-<id>.png` | A pass without proof doesn't count |
 | Test from real VLANs | Firewall, DNS and DHCP tests run from a device on the source VLAN, not from the firewall | Proves the path a user's traffic actually takes |
-| Spare VLANs | VLANs 40 and 99 are tested by a guest laptop on switch port 4, or a test VM whose adapter is moved with `Set-VMNetworkAdapterVlan` | No real phones or printers exist yet |
+| Print and guest VLANs | VLANs 40 (PRINT/VOIP) and 99 (GUEST) have no real devices yet, so they are tested by a guest laptop on switch port 4, or a test VM whose adapter is moved with `Set-VMNetworkAdapterVlan` | No real phones, printers or guest devices exist yet |
 | Order | Bottom-up: platform, switch, firewall, DNS, DHCP, AD, endpoints, files, backups | Matches the troubleshooting order; a lower failure explains the ones above it |
 | Re-test after migration | The FW, DNS and AD tests run again after MG1 | Proves the move from Desktop-76 to DPE-HV01 changed nothing |
 | Pass rule | All tests pass, or a failure has a written fix and a passing re-test | The rock is done or not done; no "mostly works" |
@@ -33,7 +33,7 @@ Related: [Firewall Traffic Matrix](../02-network/firewall-matrix.md) · [Group P
 
 | ID | Test | Command / action | Expected | First run |
 | --- | --- | --- | --- | --- |
-| PL-01 | Sanitization record exists | Open `00-project/firmware-and-wipe.md` | Method, drives, date and verification recorded for every drive | SV3 |
+| PL-01 | Sanitization record exists | Open the Firmware, Wipe and RAID page (written in SV3) | Method, drives, date and verification recorded for every drive | SV3 |
 | PL-02 | Hyper-V host is up | `Get-WindowsFeature Hyper-V` on DPE-HV01 | Installed | S1 |
 | PL-03 | Virtual switches | `Get-VMSwitch \| Select Name, SwitchType, NetAdapterInterfaceDescription` | `vSwitch-LAB` (trunk NIC) and `vSwitch-WAN` (NIC 2), both External | S1 / S2 |
 | PL-04 | VLAN IDs per VM adapter | `Get-VMNetworkAdapterVlan -VMName * ` | DC01/FS01/NAS01/BKP01 = 20, ADM01 = 10, WS01/WS02 = 30, FW01 LAN = Trunk 10,20,30,40,99 | S2 |
@@ -149,10 +149,10 @@ Each is broken on purpose in S11, diagnosed in order (physical, link, VLAN tag, 
 
 | ID | Check | Expected |
 | --- | --- | --- |
-| DOC-01 | Site has the executive summary, as-built page, final inventory, every diagram in briefing §8, the ADRs and the session logs | All present and rendering |
+| DOC-01 | Site has the executive summary, as-built page, final inventory, every diagram in the [diagram list](../00-project/index.md#diagrams), the ADRs and the session logs | All present and rendering |
 | DOC-02 | Public repo scan | No passwords, keys, serials, MACs or real client data (`publish.ps1` checks plus a manual read) |
 | DOC-03 | Release and video | v1.0 tag on GitHub; 5–8 minute walkthrough linked from the home page |
-| DOC-04 | Link sent to Yuri | Sent by Sat Jan 30, 2027 |
+| DOC-04 | Link sent to my manager | Sent by Sat Jan 30, 2027 |
 
 ## References
 

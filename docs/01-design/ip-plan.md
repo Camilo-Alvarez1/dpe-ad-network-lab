@@ -1,6 +1,6 @@
 # IP Plan
 
-> **Session:** D1 · **Date:** Dec 12, 2026 · **Status:** Complete (design; built in D2, S2–S7)
+> **Session:** D1 · **Date:** Dec 12, 2026 (updated Dec 19 for the interim host) · **Status:** Complete (design; built in D2, S2–S7)
 
 ## Summary
 
@@ -24,7 +24,7 @@ Related ADR: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-design
 
 | VLAN | Name | Subnet | Gateway | DHCP served by | Who lives here |
 | --- | --- | --- | --- | --- | --- |
-| 10 | MGMT | 10.10.10.0/24 | 10.10.10.1 | DPE-DC01 (relay) | DPE-HV01 host and BMC, DPE-SW01, DPE-ADM01 |
+| 10 | MGMT | 10.10.10.0/24 | 10.10.10.1 | DPE-DC01 (relay) | DPE-HV01 host and BMC, DPE-SW01, DPE-ADM01, Desktop-76 (admin PC, interim host) |
 | 20 | SERVERS | 10.10.20.0/24 | 10.10.20.1 | None (all static) | DPE-DC01, DPE-FS01, DPE-NAS01, DPE-BKP01 (DPE-DC02 stretch) |
 | 30 | USERS | 10.10.30.0/24 | 10.10.30.1 | DPE-DC01 (relay) | DPE-WS01, DPE-WS02, staff PCs (DPE-PC01 stretch) |
 | 40 | PRINT/VOIP | 10.10.40.0/24 | 10.10.40.1 | DPE-DC01 (relay) | Plotter, multifunction copier, PoE desk phones |
@@ -52,6 +52,7 @@ Related ADR: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-design
 | DPE-SW01 | 10 | 10.10.10.2 | Static | Switch management (D2) |
 | DPE-HV01 | 10 | 10.10.10.10 | Static | Hyper-V host management (S1) |
 | DPE-HV01-BMC | 10 | 10.10.10.11 | Static | Out-of-band console (SV1/SV3) |
+| Desktop-76 | 10 | 10.10.10.49 | Static | Admin PC; interim Hyper-V host until MG1 (named exception below) |
 | DPE-ADM01 | 10 | 10.10.10.50 | Reservation | Admin workstation (S9) |
 | DPE-DC01 | 20 | 10.10.20.10 | Static | AD DS, DNS, DHCP (S5) |
 | DPE-DC02 | 20 | 10.10.20.11 | Static | Stretch goal |
@@ -64,6 +65,17 @@ Related ADR: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-design
 | Copier | 40 | 10.10.40.51 | Reservation | Future physical device; address held |
 | DPE-FW01 WAN | Home LAN | DHCP from home router | Dynamic | 192.168.0.0/24; address recorded in S3 |
 
+## Named exception: Desktop-76
+
+Desktop-76 is my own PC. It is the admin PC that configured DPE-SW01 in D2, and until MG1 it is also the interim Hyper-V host for the lab VMs ([ADR-004](adr/adr-004-interim-host.md)).
+
+| Rule | Exception | Why it is acceptable |
+| --- | --- | --- |
+| Names follow `DPE-<ROLE><NN>` | Keeps its own name, Desktop-76 | It is not a Desert Peak Engineering asset and leaves the lab design after MG1; renaming a personal PC adds risk for no benefit |
+| `.10–.49` is for static servers and infrastructure | `10.10.10.49` | While it hosts the lab VMs it is infrastructure. It uses the last address of the block, so nothing planned collides with it |
+
+During the interim build its Ethernet moves from port 5 to trunk port 8, and its host adapter is tagged VLAN 10 on `vSwitch-LAB`. In MG1 it goes back to port 5 and DPE-HV01 takes port 8.
+
 ## DHCP scopes (built in S7)
 
 | Scope | Pool | Lease | 003 Router | 006 DNS | 015 Domain |
@@ -75,7 +87,7 @@ Related ADR: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-design
 
 DNS option 006 adds 10.10.20.11 if the DPE-DC02 stretch goal is built. Guest DNS resolves public names only and never queries DPE-DC01.
 
-## Switch port plan (DPE-SW01, TP-Link TL-SG2008P, configured in D2)
+## Switch port plan (DPE-SW01, TP-Link Omada SG2008P, configured in D2)
 
 | Port | PoE+ | Mode | VLAN | Connected to |
 | --- | --- | --- | --- | --- |
@@ -83,10 +95,10 @@ DNS option 006 adds 10.10.20.11 if the DPE-DC02 stretch goal is built. Guest DNS
 | 2 | Yes | Access | 40 | Plotter or copier (future) |
 | 3 | Yes | Access | 30 | Test laptop or DPE-PC01 (stretch) |
 | 4 | Yes | Access | 99 | Guest test device |
-| 5 | No | Access | 10 | Admin laptop (management access) |
+| 5 | No | Access | 10 | Admin PC, Desktop-76 (management access) |
 | 6 | No | Access | 10 | DPE-HV01 BMC |
 | 7 | No | Shut down | None | Spare |
-| 8 | No | Trunk (tagged) | 10, 20, 30, 40, 99 | DPE-HV01 NIC 1 (lab vSwitch) |
+| 8 | No | Trunk (tagged) | 10, 20, 30, 40, 99 | DPE-HV01 NIC 1 (lab vSwitch); Desktop-76 until MG1 |
 
 DPE-HV01 NIC 2 connects directly to the home router for DPE-FW01's WAN and does not pass through DPE-SW01.
 
@@ -99,8 +111,9 @@ See [Network Topology](topology.md) for the physical and logical diagrams.
 | Item | Decided in |
 | --- | --- |
 | Which server NICs become NIC 1 (trunk) and NIC 2 (WAN) | SV1 (hardware inventory) |
-| How the admin PC reaches VLAN 10 for management (access port 5 or a firewall rule) | D4 (firewall matrix) |
 | DPE-FW01 WAN address on the home LAN | S3 |
+
+Closed: how the admin PC reaches VLAN 10 for management. It stays a member of VLAN 10 (access port 5, and port 8 during the interim build) with no WAN-to-LAN firewall rule; decided in D4 on the [Firewall Traffic Matrix](../02-network/firewall-matrix.md#design-decisions).
 
 ## References
 

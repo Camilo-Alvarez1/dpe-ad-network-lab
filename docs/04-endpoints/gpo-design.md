@@ -16,9 +16,9 @@ Related: [AD Design](../03-identity/ad-design.md) (OU tree and groups) · [Firew
 | One job per GPO | Each GPO does one thing (baseline, LAPS, drive maps, RDP) | A broken setting is found and rolled back without touching the rest |
 | Default Domain Policy | Password, lockout and Kerberos settings only | Those must be set at the domain level; everything else stays out of it |
 | Default GPOs | Default Domain Controllers Policy left unchanged | Keeps a known-good recovery point |
-| Link location | All custom GPOs link under the `DPE` OU, never the domain root | Built-in containers and DCs are not hit by mistake |
+| Link location | All custom GPOs link under the `DPE` OU, never the domain root. One deliberate exception: `DPE-SRV-RDP-ADM01Only` is also linked to the Domain Controllers OU | Built-in containers are never hit by mistake; DPE-DC01 is a server too, so it gets the same "RDP only from DPE-ADM01" rule and nothing else |
 | Computer vs user settings | Computer GPOs have user settings disabled, and user GPOs the reverse | Faster processing; obvious which half matters |
-| Password rules | 14 characters minimum, complexity on, no forced expiry, lockout after 5 tries for 15 minutes | Follows NIST SP 800-63B and Microsoft guidance: length beats rotation; lockout stops guessing without locking staff out all day |
+| Password rules | 14 characters minimum, complexity on, no forced expiry, lockout after 5 tries for 15 minutes | Length and no forced expiry follow NIST SP 800-63B and Microsoft guidance. Complexity is a deliberate deviation: NIST advises against composition rules and recommends a banned-password list instead, but AD has no built-in banned-password list without Entra ID Password Protection, so complexity stays on as the compensating control. Lockout stops guessing without locking staff out all day |
 | Admin accounts | Fine-grained password policy: 20 characters minimum for `adm-*` accounts | Admin accounts are the biggest prize; FGPP applies without a second domain |
 | Security baseline | Microsoft Security Baseline for Windows 11 (Security Compliance Toolkit, free), imported into one GPO | Vendor-tested settings instead of hand-picked ones; version recorded in S10 |
 | Local admin | Windows LAPS, passwords stored in AD, readable only by Domain Admins | R-10; one stolen local password no longer opens every PC |
@@ -64,7 +64,7 @@ flowchart TB
 | GPO | Linked to | Enforced | Settings half | Requirement |
 | --- | --- | --- | --- | --- |
 | Default Domain Policy | Domain root | No | Computer | R-11 |
-| `DPE-WKS-Baseline` | `DPE\Computers\Workstations`, `DPE\Computers\Admin Workstations` | No | Computer | R-07, R-16 |
+| `DPE-WKS-Baseline` | `DPE\Computers\Workstations`, `DPE\Computers\Admin Workstations` | No | Computer | None directly (hardening baseline for every PC) |
 | `DPE-WKS-Tiering` | `DPE\Computers\Workstations` | No | Computer | R-09 |
 | `DPE-ADM-Hardening` | `DPE\Computers\Admin Workstations` | No | Computer | R-09 |
 | `DPE-ALL-LAPS` | `Workstations`, `Admin Workstations`, `DPE\Servers` | No | Computer | R-10 |
@@ -93,6 +93,9 @@ flowchart TB
 
     !!! note "Why no expiry"
         Forced 90-day changes push people toward `Summer2027!`-style passwords. NIST SP 800-63B and Microsoft's baseline drop expiry and change a password only when it may be compromised.
+
+    !!! note "Why complexity stays on"
+        NIST SP 800-63B recommends against composition rules (forced upper case, digits, symbols) and asks for a check against known-breached passwords instead. On-premises AD can't do that check without Microsoft Entra ID Password Protection (a paid add-on here), so the 14-character minimum is kept together with complexity. With a banned-password list in production, complexity would be turned off.
 
 === "PSO-Admins"
 
@@ -201,7 +204,7 @@ flowchart TB
 | RDP lockdown | `Test-NetConnection DPE-FS01 -Port 3389` from DPE-ADM01, then from DPE-WS01 | ADM01 True; WS01 False |
 | Full report | `gpresult /h C:\Lab\exports\s10-gpresult-ws01.html` | Report saved as evidence (scrubbed before commit) |
 
-These tests also appear in the [Test Plan](../05-operations/test-plan.md#group-policy-and-laps).
+These tests also appear in the [Test Plan](../05-operations/test-plan.md#group-policy-and-laps-dod-5).
 
 ## References
 

@@ -1,6 +1,6 @@
 # Firewall Traffic Matrix
 
-> **Session:** D4 · **Date:** Dec 19, 2026 · **Status:** Complete (design; rules built and tested in S4)
+> **Session:** D4 · **Date:** Dec 19, 2026 (diagrams redrawn Dec 20) · **Status:** Complete (design; rules built and tested in S4)
 
 ## Summary
 
@@ -20,7 +20,7 @@ Related: [IP Plan](../01-design/ip-plan.md) · [ADR-002: VLAN and IP design](../
 | DNS | Domain clients may use **only** DPE-DC01 for DNS; guests use DPE-FW01 (Unbound) | Stops DNS bypass, keeps AD name resolution working, and keeps guests away from the DC |
 | Time | Clients sync from DPE-DC01 (domain hierarchy); DPE-DC01 syncs from DPE-FW01 | One outbound time source, set in S3 |
 | Server management | RDP, WinRM and admin tools to servers only from DPE-ADM01 (`10.10.10.50`) | R-09: one locked-down admin machine |
-| Admin PC (Desktop-76) | Lives on VLAN 10 (`10.10.10.49`), reaches DPE-SW01 and the DPE-FW01 web UI; manages VMs through the Hyper-V console, not RDP | Closes the D1 open item: VLAN 10 membership, no WAN-to-LAN rule; RDP stays limited to DPE-ADM01 |
+| Admin PC (Desktop-76) | Lives on VLAN 10 (`10.10.10.49`, a [named exception](../01-design/ip-plan.md#named-exception-desktop-76) to the naming and address rules), reaches DPE-SW01 and the DPE-FW01 web UI; manages VMs through the Hyper-V console, not RDP | Closes the D1 open item: VLAN 10 membership, no WAN-to-LAN rule; RDP stays limited to DPE-ADM01 |
 | Firewall management | Web UI (HTTPS) and SSH on `10.10.10.1` only, from VLAN 10 | The firewall can't be managed from user, guest or print VLANs |
 | Printers and phones | Staff print to VLAN 40 (TCP 9100, 631); the copier scans to DPE-FS01 (SMB); phones use a cloud phone service (SIP, RTP, HTTPS) | VLAN 40 holds devices that are rarely patched, so they get only what they need |
 | Backups | DPE-BKP01 reaches the Hyper-V host on Veeam's ports | Veeam backs up VMs at the host level (W2) |
@@ -29,36 +29,30 @@ Related: [IP Plan](../01-design/ip-plan.md) · [ADR-002: VLAN and IP design](../
 
 ## Traffic matrix (diagrams)
 
-Colors follow the VLAN legend used on every diagram. The first diagram shows every allowed flow with its ports; the second shows the blocks that protect the home network and the lab. Everything not drawn is blocked and logged too.
+Colors follow the VLAN legend used on every diagram. The first five diagrams show every allowed flow with its ports, one source VLAN at a time; the last diagram shows the blocks that protect the home network and the lab. Everything not drawn is blocked and logged too.
 
 ### Allowed flows
+
+One small diagram per source VLAN, so every arrow and port label stands on its own. The host DPE-HV01 lives in VLAN 10 MGMT.
+
+#### From MGMT (10)
 
 <div class="dpe-legend-diagram" markdown>
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart LR
-    US["VLAN 30 USERS<br/>WS01 · WS02"]
     MG["VLAN 10 MGMT<br/>ADM01 · HV01 · SW01"]
-    PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones"]
-    GU["VLAN 99 GUEST"]
     SV["VLAN 20 SERVERS<br/>DC01 · FS01 · NAS01 · BKP01"]
-    FW(["DPE-FW01<br/>web UI · DNS"])
-    HV["DPE-HV01<br/>host on VLAN 10"]
+    US["VLAN 30 USERS<br/>WS01 · WS02"]
+    PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones"]
+    FW(["DPE-FW01<br/>firewall itself"])
     NET(("Internet"))
-
-    US -->|"print 9100, 631"| PR
-    US -->|"DC01: AD, DNS, NTP<br/>FS01: SMB 445"| SV
-    MG -->|"ADM01: any<br/>others: AD, DNS"| SV
-    PR -->|"DC01: DNS, NTP<br/>copier: SMB to FS01"| SV
-    MG -->|"HTTPS, SSH"| FW
-    GU -->|"DNS 53"| FW
-    SV -->|"BKP01: Veeam"| HV
-    US -->|"web"| NET
+    MG -->|"ADM01: any<br/>other hosts: AD, DNS, NTP to DC01"| SV
+    MG -->|"ADM01: ping"| US
+    MG -->|"ADM01: HTTPS, ping"| PR
+    MG -->|"HTTPS, SSH to 10.10.10.1"| FW
     MG -->|"web"| NET
-    PR -->|"phones: SIP, RTP, HTTPS"| NET
-    SV -->|"web · DC01: DNS"| NET
-    GU -->|"any, not private"| NET
-
     classDef mgmt fill:#EFE6F7,stroke:#6A3D9A,stroke-width:2px,color:#1E2B3C
     classDef srv fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
     classDef usr fill:#E3F2E4,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
@@ -67,10 +61,123 @@ flowchart LR
     classDef home fill:#F8E6DE,stroke:#A9502F,stroke-width:2px,color:#1E2B3C
     classDef fw fill:#FFFFFF,stroke:#1E2B3C,stroke-width:3px,color:#1E2B3C
     classDef net fill:#F4F4F4,stroke:#8A8F96,stroke-width:2px,color:#1E2B3C
-    class MG,HV mgmt
+    class MG mgmt
     class SV srv
     class US usr
     class PR prt
+    class FW fw
+    class NET net
+```
+
+</div>
+
+#### From SERVERS (20)
+
+<div class="dpe-legend-diagram" markdown>
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart LR
+    SV["VLAN 20 SERVERS<br/>DC01 · FS01 · NAS01 · BKP01"]
+    MG["VLAN 10 MGMT<br/>ADM01 · HV01 · SW01"]
+    FW(["DPE-FW01<br/>firewall itself"])
+    NET(("Internet"))
+    SV -->|"BKP01 to HV01: Veeam ports"| MG
+    SV -->|"DC01: NTP"| FW
+    SV -->|"web · DC01: DNS"| NET
+    classDef mgmt fill:#EFE6F7,stroke:#6A3D9A,stroke-width:2px,color:#1E2B3C
+    classDef srv fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
+    classDef usr fill:#E3F2E4,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
+    classDef prt fill:#FCEBD8,stroke:#D9822B,stroke-width:2px,color:#1E2B3C
+    classDef gst fill:#ECEEF0,stroke:#5F6670,stroke-width:2px,color:#1E2B3C
+    classDef home fill:#F8E6DE,stroke:#A9502F,stroke-width:2px,color:#1E2B3C
+    classDef fw fill:#FFFFFF,stroke:#1E2B3C,stroke-width:3px,color:#1E2B3C
+    classDef net fill:#F4F4F4,stroke:#8A8F96,stroke-width:2px,color:#1E2B3C
+    class SV srv
+    class MG mgmt
+    class FW fw
+    class NET net
+```
+
+</div>
+
+#### From USERS (30)
+
+<div class="dpe-legend-diagram" markdown>
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart LR
+    US["VLAN 30 USERS<br/>WS01 · WS02"]
+    SV["VLAN 20 SERVERS<br/>DC01 · FS01 · NAS01 · BKP01"]
+    PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones"]
+    NET(("Internet"))
+    US -->|"DC01: AD, DNS, NTP<br/>FS01: SMB 445"| SV
+    US -->|"print 9100, 631"| PR
+    US -->|"web"| NET
+    classDef mgmt fill:#EFE6F7,stroke:#6A3D9A,stroke-width:2px,color:#1E2B3C
+    classDef srv fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
+    classDef usr fill:#E3F2E4,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
+    classDef prt fill:#FCEBD8,stroke:#D9822B,stroke-width:2px,color:#1E2B3C
+    classDef gst fill:#ECEEF0,stroke:#5F6670,stroke-width:2px,color:#1E2B3C
+    classDef home fill:#F8E6DE,stroke:#A9502F,stroke-width:2px,color:#1E2B3C
+    classDef fw fill:#FFFFFF,stroke:#1E2B3C,stroke-width:3px,color:#1E2B3C
+    classDef net fill:#F4F4F4,stroke:#8A8F96,stroke-width:2px,color:#1E2B3C
+    class US usr
+    class SV srv
+    class PR prt
+    class NET net
+```
+
+</div>
+
+#### From PRINT/VOIP (40)
+
+<div class="dpe-legend-diagram" markdown>
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart LR
+    PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones"]
+    SV["VLAN 20 SERVERS<br/>DC01 · FS01 · NAS01 · BKP01"]
+    NET(("Internet"))
+    PR -->|"DC01: DNS, NTP<br/>copier to FS01: SMB 445"| SV
+    PR -->|"phones: SIP, RTP, HTTPS"| NET
+    classDef mgmt fill:#EFE6F7,stroke:#6A3D9A,stroke-width:2px,color:#1E2B3C
+    classDef srv fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
+    classDef usr fill:#E3F2E4,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
+    classDef prt fill:#FCEBD8,stroke:#D9822B,stroke-width:2px,color:#1E2B3C
+    classDef gst fill:#ECEEF0,stroke:#5F6670,stroke-width:2px,color:#1E2B3C
+    classDef home fill:#F8E6DE,stroke:#A9502F,stroke-width:2px,color:#1E2B3C
+    classDef fw fill:#FFFFFF,stroke:#1E2B3C,stroke-width:3px,color:#1E2B3C
+    classDef net fill:#F4F4F4,stroke:#8A8F96,stroke-width:2px,color:#1E2B3C
+    class PR prt
+    class SV srv
+    class NET net
+```
+
+</div>
+
+#### From GUEST (99)
+
+<div class="dpe-legend-diagram" markdown>
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart LR
+    GU["VLAN 99 GUEST<br/>guest devices"]
+    FW(["DPE-FW01<br/>firewall itself"])
+    NET(("Internet"))
+    GU -->|"DNS 53 to 10.10.99.1"| FW
+    GU -->|"any, not private"| NET
+    classDef mgmt fill:#EFE6F7,stroke:#6A3D9A,stroke-width:2px,color:#1E2B3C
+    classDef srv fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
+    classDef usr fill:#E3F2E4,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
+    classDef prt fill:#FCEBD8,stroke:#D9822B,stroke-width:2px,color:#1E2B3C
+    classDef gst fill:#ECEEF0,stroke:#5F6670,stroke-width:2px,color:#1E2B3C
+    classDef home fill:#F8E6DE,stroke:#A9502F,stroke-width:2px,color:#1E2B3C
+    classDef fw fill:#FFFFFF,stroke:#1E2B3C,stroke-width:3px,color:#1E2B3C
+    classDef net fill:#F4F4F4,stroke:#8A8F96,stroke-width:2px,color:#1E2B3C
     class GU gst
     class FW fw
     class NET net
@@ -238,9 +345,7 @@ Until MG1 the firewall runs on Desktop-76 with its WAN on the Hyper-V Default Sw
 
 ## Validation (S4)
 
-The matrix is proven by the tests **FW-01 to FW-17** in the [Test Plan](../05-operations/test-plan.md#firewall-matrix-tests): one test per allowed flow and per important block, run from a real device on each VLAN. S4 records expected vs actual results there and on the Firewall Rules page.
-
-![Firewall Traffic Matrix diagrams rendering on the live site](../assets/img/d4-firewall-matrix-site.png)
+The matrix is proven by the tests **FW-01 to FW-17** in the [Test Plan](../05-operations/test-plan.md#firewall-matrix-tests-dod-2): one test per allowed flow and per important block, run from a real device on each VLAN. S4 records expected vs actual results there and on the Firewall Rules page.
 
 ## References
 
