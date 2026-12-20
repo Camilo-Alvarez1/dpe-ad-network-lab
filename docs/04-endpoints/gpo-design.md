@@ -28,6 +28,8 @@ Related: [AD Design](../03-identity/ad-design.md) (OU tree and groups) · [Firew
 
 ## GPO links
 
+<div class="dpe-legend-diagram" markdown>
+
 ```mermaid
 flowchart TB
     D["ad.desertpeakeng.com"]
@@ -56,6 +58,8 @@ flowchart TB
     class DDP,G1,G1b,G2,G3,G4,G4b,G4c,G5,G5b,G6 gpo
     class D,DCS,DPE,U,C,CW,CA,S ou
 ```
+
+</div>
 
 | GPO | Linked to | Enforced | Settings half | Requirement |
 | --- | --- | --- | --- | --- |

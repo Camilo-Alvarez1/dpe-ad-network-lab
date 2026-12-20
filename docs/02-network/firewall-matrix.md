@@ -27,39 +27,77 @@ Related: [IP Plan](../01-design/ip-plan.md) · [ADR-002: VLAN and IP design](../
 | Same-VLAN traffic | Not filtered by the firewall (stays on the switch or vSwitch) | Servers on VLAN 20 talk directly: BKP01 to NAS01, FS01 to DC01 |
 | WAN inbound | Default deny, no port forwards; "Block private networks" off on WAN | WAN sits on a private home subnet, so that option would block the home router itself; inbound stays denied |
 
-## Traffic matrix (diagram)
+## Traffic matrix (diagrams)
 
-Solid arrows are allowed flows (with ports); red dashed arrows are blocked and logged. Colors follow the VLAN legend used on every diagram.
+Colors follow the VLAN legend used on every diagram. The first diagram shows every allowed flow with its ports; the second shows the blocks that protect the home network and the lab. Everything not drawn is blocked and logged too.
+
+### Allowed flows
+
+<div class="dpe-legend-diagram" markdown>
 
 ```mermaid
 flowchart LR
-    MG["VLAN 10 MGMT<br/>ADM01 · HV01 · SW01"]
-    SV["VLAN 20 SERVERS<br/>DC01 · FS01 · NAS01 · BKP01"]
     US["VLAN 30 USERS<br/>WS01 · WS02"]
+    MG["VLAN 10 MGMT<br/>ADM01 · HV01 · SW01"]
     PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones"]
     GU["VLAN 99 GUEST"]
-    FW(["DPE-FW01<br/>10.10.x.1"])
+    SV["VLAN 20 SERVERS<br/>DC01 · FS01 · NAS01 · BKP01"]
+    FW(["DPE-FW01<br/>web UI · DNS"])
+    HV["DPE-HV01<br/>host on VLAN 10"]
     NET(("Internet"))
-    HOME["Home LAN<br/>192.168.0.0/24"]
 
-    US -->|"AD + DNS to DC01<br/>SMB 445 to FS01"| SV
     US -->|"print 9100, 631"| PR
-    US -->|"web 80/443"| NET
-    MG -->|"ADM01: admin (any)<br/>others: DNS, NTP, AD"| SV
-    MG -->|"web 80/443"| NET
+    US -->|"DC01: AD, DNS, NTP<br/>FS01: SMB 445"| SV
+    MG -->|"ADM01: any<br/>others: AD, DNS"| SV
+    PR -->|"DC01: DNS, NTP<br/>copier: SMB to FS01"| SV
     MG -->|"HTTPS, SSH"| FW
-    SV -->|"BKP01 to HV01: Veeam"| MG
-    SV -->|"web 80/443<br/>DC01: DNS 53"| NET
-    PR -->|"DNS, NTP to DC01<br/>copier: SMB to FS01"| SV
+    GU -->|"DNS 53"| FW
+    SV -->|"BKP01: Veeam"| HV
+    US -->|"web"| NET
+    MG -->|"web"| NET
     PR -->|"phones: SIP, RTP, HTTPS"| NET
-    GU -->|"DNS to FW01"| FW
-    GU -->|"internet only"| NET
+    SV -->|"web · DC01: DNS"| NET
+    GU -->|"any, not private"| NET
 
-    US -. blocked .-> MG
-    GU -. blocked .-> SV
-    US -. blocked .-> HOME
-    GU -. blocked .-> HOME
-    SV -. blocked .-> HOME
+    classDef mgmt fill:#EFE6F7,stroke:#6A3D9A,stroke-width:2px,color:#1E2B3C
+    classDef srv fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
+    classDef usr fill:#E3F2E4,stroke:#2E7D32,stroke-width:2px,color:#1E2B3C
+    classDef prt fill:#FCEBD8,stroke:#D9822B,stroke-width:2px,color:#1E2B3C
+    classDef gst fill:#ECEEF0,stroke:#5F6670,stroke-width:2px,color:#1E2B3C
+    classDef home fill:#F8E6DE,stroke:#A9502F,stroke-width:2px,color:#1E2B3C
+    classDef fw fill:#FFFFFF,stroke:#1E2B3C,stroke-width:3px,color:#1E2B3C
+    classDef net fill:#F4F4F4,stroke:#8A8F96,stroke-width:2px,color:#1E2B3C
+    class MG,HV mgmt
+    class SV srv
+    class US usr
+    class PR prt
+    class GU gst
+    class FW fw
+    class NET net
+```
+
+</div>
+
+### Blocked flows
+
+<div class="dpe-legend-diagram" markdown>
+
+```mermaid
+flowchart LR
+    MG["VLAN 10 MGMT"]
+    SV["VLAN 20 SERVERS"]
+    US["VLAN 30 USERS"]
+    PR["VLAN 40 PRINT/VOIP"]
+    GU["VLAN 99 GUEST"]
+    HOME["Home LAN<br/>192.168.0.0/24"]
+    LAB["Every lab VLAN<br/>10, 20, 30, 40"]
+
+    US -.-x HOME
+    PR -.-x HOME
+    SV -.-x HOME
+    MG -.-x HOME
+    GU -.-x HOME
+    GU -.-x LAB
 
     classDef mgmt fill:#EFE6F7,stroke:#6A3D9A,stroke-width:2px,color:#1E2B3C
     classDef srv fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
@@ -75,13 +113,13 @@ flowchart LR
     class PR prt
     class GU gst
     class HOME home
-    class FW fw
-    class NET net
-    linkStyle 12,13,14,15,16 stroke:#C0392B,stroke-width:2px,stroke-dasharray:6 4
+    class LAB fw
+    linkStyle 0,1,2,3,4,5 stroke:#C0392B,stroke-width:2px
 ```
 
-!!! note "Every VLAN blocks the home network"
-    The diagram shows three of the five home-network blocks to stay readable. VLANs 10 and 40 block `RFC1918_ALL` the same way.
+</div>
+
+USERS and PRINT/VOIP are also blocked from VLAN 10 MGMT and from the firewall's web UI; see the table below.
 
 ## Traffic matrix (table)
 

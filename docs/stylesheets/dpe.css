@@ -299,3 +299,12 @@ a,
 .md-typeset .tabbed-block img { display: block; max-height: 420px; width: auto; margin: 0 auto; }
 .md-typeset .mermaid svg { max-width: min(100%, 760px) !important; height: auto; }
 .md-typeset .tabbed-block img:hover { transform: none; }
+
+/* ---------- Legend-colored diagrams (pale VLAN fills): light panel and dark labels in both color schemes ---------- */
+.md-typeset .dpe-legend-diagram {
+  --md-mermaid-label-fg-color: #1E2B3C;
+  --md-mermaid-label-bg-color: #FFFFFF;
+  --md-mermaid-edge-color: #5F6670;
+  --md-mermaid-node-fg-color: #5F6670;
+}
+.md-typeset .dpe-legend-diagram .mermaid { background: #F7F3EE; }
