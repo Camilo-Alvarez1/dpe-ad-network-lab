@@ -240,6 +240,8 @@ Until MG1 the firewall runs on Desktop-76 with its WAN on the Hyper-V Default Sw
 
 The matrix is proven by the tests **FW-01 to FW-17** in the [Test Plan](../05-operations/test-plan.md#firewall-matrix-tests): one test per allowed flow and per important block, run from a real device on each VLAN. S4 records expected vs actual results there and on the Firewall Rules page.
 
+![Firewall Traffic Matrix diagrams rendering on the live site](../assets/img/d4-firewall-matrix-site.png)
+
 ## References
 
 - [OPNsense: Firewall rules](https://docs.opnsense.org/manual/firewall.html)
