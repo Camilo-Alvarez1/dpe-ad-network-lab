@@ -78,11 +78,19 @@ nav:
   - Network:
       - 02-network/index.md
       - Physical Switch: 02-network/physical-switch.md
+      - Firewall Traffic Matrix: 02-network/firewall-matrix.md
   - Identity:
       - 03-identity/index.md
       - AD Design: 03-identity/ad-design.md
+  - Endpoints:
+      - 04-endpoints/index.md
+      - Group Policy Design: 04-endpoints/gpo-design.md
+  - Operations:
+      - 05-operations/index.md
+      - Test Plan: 05-operations/test-plan.md
   - Journal:
       - 06-journal/index.md
+      - "D4 · Dec 19, 2026": 06-journal/2026-12-19-d4.md
       - "D3 · Dec 19, 2026": 06-journal/2026-12-19-d3.md
       - "D2 · Dec 13, 2026": 06-journal/2026-12-13-d2.md
       - "D1 · Dec 12, 2026": 06-journal/2026-12-12-d1.md
