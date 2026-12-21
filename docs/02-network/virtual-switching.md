@@ -68,6 +68,10 @@ All commands ran in PowerShell on Desktop-76. Steps 5 and 6 need an elevated win
 
     ![Host adapter in access mode on VLAN 10 and four replies from DPE-SW01 through the trunk](../assets/img/s2-host-vlan10-port8-ping.png)
 
+    ![Back of DPE-SW01: Desktop-76's cable in port 8 (the trunk), port 5 now empty](../assets/img/s2-photo-port8-cable.jpg)
+
+    ![Front of DPE-SW01: the port 8 link LED lit](../assets/img/s2-photo-port8-link-led.jpg)
+
 4. Pointed Hyper-V's default storage at the Lab folders.
 
     ```powershell
