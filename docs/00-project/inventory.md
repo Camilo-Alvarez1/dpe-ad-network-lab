@@ -1,6 +1,6 @@
 # Inventory
 
-> **Session:** P3 · **Date:** Dec 12, 2026 (IP plan applied in D1; DPE-SW01 built in D2, Dec 13; interim host added Dec 19) · **Status:** In progress (updated as each asset is built)
+> **Session:** P3 · **Date:** Dec 12, 2026 (IP plan applied in D1; DPE-SW01 built in D2, Dec 13; interim host added Dec 19; vSwitch-LAB and the DPE-FW01 shell built in S2, Dec 20) · **Status:** In progress (updated as each asset is built)
 
 Every physical and virtual asset in the Desert Peak Engineering lab, with its role, size, network location and status. Names follow the Company-Role-Number standard (`DPE-<ROLE><NN>`). Planned IP addresses follow the [IP Plan](../01-design/ip-plan.md) (D1).
 
@@ -20,7 +20,7 @@ Every physical and virtual asset in the Desert Peak Engineering lab, with its ro
 | DPE-HV01-BMC | Out-of-band management | Built into DPE-HV01 | None | 10 MGMT | 10.10.10.11 | Recorded in SV1 | Planned |
 | DPE-SW01 | Managed switch | TP-Link Omada SG2008P, HW v3.36 | 8x 1 GbE (4 PoE+, 62 W), 802.1Q, HTTPS + SSH | 10 MGMT | 10.10.10.2 | Firmware 3.30.6 Build 20260509 | Built (D2) |
 | DPE-USB01 | Offline backup copy | WD Elements 2 TB portable | 2 TB, USB 3.0 | None | None | None | Received |
-| Desktop-76 | Admin PC and interim Hyper-V host until MG1 (named exception, see below) | My own desktop PC | 32 GB RAM | 10 MGMT | 10.10.10.49 | Windows 11 + Hyper-V | Built |
+| Desktop-76 | Admin PC and interim Hyper-V host until MG1 (named exception, see below) | My own desktop PC | 32 GB RAM | 10 MGMT | 10.10.10.49 | Windows 11 + Hyper-V (`vSwitch-LAB` on switch port 8 since S2) | Built |
 | DPE-PC01 | Spare physical workstation | Recorded when added | Recorded when added | 30 USERS | DHCP | Windows 11 | Stretch |
 
 ## Virtual machines (on DPE-HV01)
@@ -29,7 +29,7 @@ Until MG1, the VMs built early (S2–S9) run on Desktop-76 with the same names, 
 
 | Asset | Role | vCPU / RAM / disk | VLAN | IP (planned) | OS | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| DPE-FW01 | Firewall and router (OPNsense), DHCP relay | 2 / 4 GB / 20 GB | Trunk | 10.10.x.1 on each VLAN | OPNsense | Planned |
+| DPE-FW01 | Firewall and router (OPNsense), DHCP relay | 2 / 4 GB / 20 GB | Trunk | 10.10.x.1 on each VLAN | OPNsense (VM shell built in S2; OS in S3) | Planned |
 | DPE-DC01 | Domain controller, DNS, DHCP | 2 / 4 GB / 60 GB | 20 SERVERS | 10.10.20.10 | Windows Server 2025 eval | Planned |
 | DPE-DC02 | Second domain controller | 2 / 4 GB / 60 GB | 20 SERVERS | 10.10.20.11 | Windows Server 2025 eval | Stretch |
 | DPE-FS01 | File server (department network drives) | 2 / 4 GB / 60 GB OS + 100 GB data | 20 SERVERS | 10.10.20.20 | Windows Server 2025 eval | Planned |

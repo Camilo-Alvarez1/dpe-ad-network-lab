@@ -55,7 +55,7 @@ The remaining cables (trunk to the Hyper-V host on port 8, BMC on port 6) go in 
 | 5 | 10 MGMT | Access, PVID 10 | No | `V10 MGMT admin PC` | Admin PC (Desktop-76) |
 | 6 | 10 MGMT | Access, PVID 10 | No | `V10 MGMT HV01 BMC` | DPE-HV01 BMC |
 | 7 | (1) | **Shut down** | No | `UNUSED - shut down` | Nothing |
-| 8 | 10, 20, 30, 40, 99 | Trunk, all tagged | No | `TRUNK to DPE-HV01 NIC1 (10,20,30,40,99)` | DPE-HV01 NIC 1 |
+| 8 | 10, 20, 30, 40, 99 | Trunk, all tagged | No | `TRUNK to DPE-HV01 NIC1 (10,20,30,40,99)` | DPE-HV01 NIC 1 (Desktop-76 as the interim host from S2 until MG1; trunk tested in [S2](virtual-switching.md#validation)) |
 
 ## Configuration
 
