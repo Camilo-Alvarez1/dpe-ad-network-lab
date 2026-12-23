@@ -1,6 +1,6 @@
 # Inventory
 
-> **Session:** P3 · **Date:** Dec 12, 2026 (IP plan applied in D1; DPE-SW01 built in D2, Dec 13; interim host added Dec 19; vSwitch-LAB and the DPE-FW01 shell built in S2, Dec 20) · **Status:** In progress (updated as each asset is built)
+> **Session:** P3 · **Date:** Dec 12, 2026 (IP plan applied in D1; DPE-SW01 built in D2, Dec 13; interim host added Dec 19; vSwitch-LAB and the DPE-FW01 shell built in S2, Dec 20; DPE-FW01 built in S3, Dec 22) · **Status:** In progress (updated as each asset is built)
 
 Every physical and virtual asset in the Desert Peak Engineering lab, with its role, size, network location and status. Names follow the Company-Role-Number standard (`DPE-<ROLE><NN>`). Planned IP addresses follow the [IP Plan](../01-design/ip-plan.md) (D1).
 
@@ -29,7 +29,7 @@ Until MG1, the VMs built early (S2–S9) run on Desktop-76 with the same names, 
 
 | Asset | Role | vCPU / RAM / disk | VLAN | IP (planned) | OS | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| DPE-FW01 | Firewall and router (OPNsense), DHCP relay | 2 / 4 GB / 20 GB | Trunk | 10.10.x.1 on each VLAN | OPNsense (VM shell built in S2; OS in S3) | Planned |
+| DPE-FW01 | Firewall and router (OPNsense), DHCP relay | 2 / 4 GB / 20 GB | Trunk | 10.10.x.1 on each VLAN | OPNsense 26.7.11p3 (built in S3 on Desktop-76) | Built (S3) |
 | DPE-DC01 | Domain controller, DNS, DHCP | 2 / 4 GB / 60 GB | 20 SERVERS | 10.10.20.10 | Windows Server 2025 eval | Planned |
 | DPE-DC02 | Second domain controller | 2 / 4 GB / 60 GB | 20 SERVERS | 10.10.20.11 | Windows Server 2025 eval | Stretch |
 | DPE-FS01 | File server (department network drives) | 2 / 4 GB / 60 GB OS + 100 GB data | 20 SERVERS | 10.10.20.20 | Windows Server 2025 eval | Planned |

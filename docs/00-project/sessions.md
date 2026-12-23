@@ -30,7 +30,7 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | S1 | Hyper-V host install | Planned |
 | MG1 | Migrate lab VMs from Desktop-76 (interim host) to DPE-HV01: cold export/import, post-move tests, timed downtime, runbook ([ADR-004](../01-design/adr/adr-004-interim-host.md)) | Planned |
 | S2 | Virtual switching (on the interim host) | Done · [Virtual Switching](../02-network/virtual-switching.md) |
-| S3 | Firewall VM | Planned |
+| S3 | Firewall VM (on the interim host) | Done · [Firewall](../02-network/firewall.md) |
 | S4 | Firewall rules and testing | Planned |
 | S5 | Build DPE-DC01 | Planned |
 | S6 | DNS | Planned |

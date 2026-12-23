@@ -4,6 +4,7 @@ A short log for every session: what got done, what I learned and what's next. Ne
 
 | Date | Session | Entry |
 | --- | --- | --- |
+| Dec 20 and 22, 2026 | S3 | [Firewall (DPE-FW01)](2026-12-22-s3.md) |
 | Dec 20, 2026 | S2 | [Virtual Switching](2026-12-20-s2.md) |
 | Dec 19, 2026 | D4 | [Test Plan, Firewall Matrix and GPO Design](2026-12-19-d4.md) |
 | Dec 19, 2026 | D3 | [AD Design and Scripts](2026-12-19-d3.md) |

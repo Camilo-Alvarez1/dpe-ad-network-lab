@@ -81,6 +81,7 @@ nav:
       - 02-network/index.md
       - Physical Switch: 02-network/physical-switch.md
       - Virtual Switching: 02-network/virtual-switching.md
+      - "Firewall (DPE-FW01)": 02-network/firewall.md
       - Firewall Traffic Matrix: 02-network/firewall-matrix.md
   - Identity:
       - 03-identity/index.md
@@ -93,6 +94,7 @@ nav:
       - Test Plan: 05-operations/test-plan.md
   - Journal:
       - 06-journal/index.md
+      - "S3 · Dec 20–22, 2026": 06-journal/2026-12-22-s3.md
       - "S2 · Dec 20, 2026": 06-journal/2026-12-20-s2.md
       - "D4 · Dec 19, 2026": 06-journal/2026-12-19-d4.md
       - "D3 · Dec 19, 2026": 06-journal/2026-12-19-d3.md
