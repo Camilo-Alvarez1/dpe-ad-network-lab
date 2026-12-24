@@ -1,6 +1,6 @@
 # Test Plan
 
-> **Session:** D4 · **Date:** Dec 19, 2026 · **Status:** Complete (plan; run in S4–S11, W1–W3 and MG1)
+> **Session:** D4 · **Date:** Dec 19, 2026 (stretch Wi-Fi tests added Dec 23) · **Status:** Complete (plan; run in S4–S11, W1–W3 and MG1)
 
 ## Summary
 
@@ -152,6 +152,24 @@ Each is broken on purpose in S11, diagnosed in order (physical, link, VLAN tag, 
 | BF-01 | Delete the `dpe-fs01` A record in DNS | `P:` and `S:` fail to map | DN-03, GP-02 |
 | BF-02 | Disable the DHCP relay on the USERS interface | WS01 gets a 169.254.x.x address | DH-01 |
 | BF-03 | Remove VLAN 30 from trunk port 8 on DPE-SW01 | Everything on VLAN 30 loses its gateway | SW-02, FW-01 |
+
+## Stretch goal: Wi-Fi and printing (not part of the rock)
+
+These tests prove DPE-AP01 and DPE-PRN01 if that stretch goal is built. They are **not** part of the Definition of Done, so the validation checklist (DoD 8) passes or fails without them. They run after S7, because Wi-Fi devices need DHCP; WF-08 also needs DPE-WS01 (S9). The design is [ADR-005](../01-design/adr/adr-005-wifi-by-vlan.md).
+
+The test laptop connects to one Wi-Fi network at a time, with no Ethernet cable.
+
+| ID | From | Command / action | Expected |
+| --- | --- | --- | --- |
+| WF-01 | DPE-SW01 | `show interface switchport gigabitEthernet 1/0/2` | VLAN 10 untagged; 30, 40 and 99 tagged; PVID 10 |
+| WF-02 | Admin PC (10) | `Test-NetConnection 10.10.10.3 -Port 443` | True (access point web page) |
+| WF-03 | Test laptop | `netsh wlan show networks` | `DPE-STAFF`, `DPE-PRINT` and `DPE-GUEST`, all with a password; the access point's factory networks are gone |
+| WF-04 | Laptop on `DPE-STAFF` | `ipconfig /all`; `Test-NetConnection 10.10.20.10 -Port 389` | 10.10.30.100–199 with DNS 10.10.20.10; True |
+| WF-05 | Laptop on `DPE-STAFF`, then `DPE-GUEST` | `Test-NetConnection 10.10.10.3 -Port 443` | False on both (no access point management over Wi-Fi) |
+| WF-06 | Laptop on `DPE-GUEST` | `ipconfig /all`; `Test-NetConnection www.microsoft.com -Port 443` | 10.10.99.100–199 with DNS 10.10.99.1; True |
+| WF-07 | Laptop on `DPE-GUEST` | `Test-NetConnection` to `10.10.20.10 -Port 389`, `10.10.40.52 -Port 631` and `192.168.0.1 -Port 443` | False on all three |
+| WF-08 | WS01 (30), then laptop on `DPE-STAFF` | `Test-NetConnection 10.10.40.52 -Port 631`, then print a test page | True; the page prints |
+| WF-09 | Laptop on `DPE-PRINT` | `Test-NetConnection` to `10.10.20.20 -Port 445` and `192.168.0.1 -Port 443` | False on both |
 
 ## Documentation (DoD 9)
 

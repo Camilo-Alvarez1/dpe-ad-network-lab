@@ -44,7 +44,7 @@ Weekly milestones (M0–M7) and the session plan are on the [Session Key](sessio
 | [Logical network](../01-design/topology.md#logical-network) | VLANs, subnets, gateways, where each device lives | draw.io | D1 | Published |
 | [Firewall traffic matrix](../02-network/firewall-matrix.md#traffic-matrix-diagrams) | What each VLAN can reach and on which ports | Mermaid | D4 | Published |
 | [AD structure](../03-identity/ad-design.md#ad-structure) | Domain, OUs, groups, delegation | Mermaid | D3 | Published |
-| Virtual switching | Hyper-V switches, VLAN IDs, which VM adapter goes where | draw.io | S2 | Planned |
+| [Virtual switching](../02-network/virtual-switching.md) | Hyper-V switches, VLAN IDs, which VM adapter goes where | draw.io | S2 | Published |
 | DHCP and DNS flow | DORA through the relay, then name resolution | Mermaid | S7 | Planned |
 | Server hardware | Annotated front and back photos | Photo + labels | SV1 | Planned |
 | Backup and storage (3-2-1) | What is backed up and where each copy lives | draw.io | W2 | Planned |
@@ -57,8 +57,8 @@ Every section now has its design pages. The build pages below are still to come.
 
 | Section | Published | Still to come | Sessions |
 | --- | --- | --- | --- |
-| [Design](../01-design/index.md) | Company brief, IP plan, topology, ADR-002, ADR-003, ADR-004 | ADR-001 accepted after the hardware check, server hardware inventory | SV1 |
-| [Network](../02-network/index.md) | Physical switch, firewall traffic matrix | Virtual switching, firewall VM, firewall rules and test results | S2–S4 |
+| [Design](../01-design/index.md) | Company brief, IP plan, topology, ADR-002 to ADR-005 | ADR-001 accepted after the hardware check, server hardware inventory | SV1 |
+| [Network](../02-network/index.md) | Physical switch, firewall traffic matrix, virtual switching, firewall, firewall rules and test results | Post-move checks on DPE-HV01; Wi-Fi page if that stretch goal is built | MG1 |
 | [Identity](../03-identity/index.md) | AD design and build scripts | DC01 build, DNS, DHCP, AD structure built from the scripts | S5–S8 |
 | [Endpoints](../04-endpoints/index.md) | Group Policy design | Workstations, file server and network drives, Group Policy and LAPS build | S9, W1, S10 |
 | [Operations](../05-operations/index.md) | Test plan | Host migration runbook, backups, restore test, validation and break/fix runbooks, as-built | MG1, W2, W3, S11, S12 |

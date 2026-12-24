@@ -76,6 +76,7 @@ nav:
           - "ADR-002: VLAN and IP Design": 01-design/adr/adr-002-vlan-ip-design.md
           - "ADR-003: AD Domain Name": 01-design/adr/adr-003-ad-domain-name.md
           - "ADR-004: Interim Host": 01-design/adr/adr-004-interim-host.md
+          - "ADR-005: Wi-Fi by VLAN": 01-design/adr/adr-005-wifi-by-vlan.md
           - ADR Template: 01-design/adr/adr-template.md
   - Network:
       - 02-network/index.md

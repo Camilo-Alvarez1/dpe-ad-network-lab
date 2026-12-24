@@ -1,12 +1,12 @@
 # Firewall Traffic Matrix
 
-> **Session:** D4 · **Date:** Dec 19, 2026 (diagrams redrawn Dec 20) · **Status:** Complete (design D4; rules built in S4, Dec 23: [Firewall Rules](firewall-rules.md))
+> **Session:** D4 · **Date:** Dec 19, 2026 (diagrams redrawn Dec 20; Wi-Fi and printer design added Dec 23) · **Status:** Complete (design D4; rules built in S4, Dec 23: [Firewall Rules](firewall-rules.md))
 
 ## Summary
 
 This page defines every flow DPE-FW01 allows between Desert Peak Engineering's five VLANs, the internet and the home network. Anything not listed here is blocked and logged. Staff PCs reach only the domain controller, the file server and the printers; guests reach the internet and nothing else; only the admin workstation can manage servers; and no lab VLAN can reach the home network. It meets requirements R-07 and R-09 in the [Company Brief](../01-design/company-brief.md), and S4 builds the OPNsense rules straight from the tables below.
 
-Related: [IP Plan](../01-design/ip-plan.md) · [ADR-002: VLAN and IP design](../01-design/adr/adr-002-vlan-ip-design.md) · [Test Plan](../05-operations/test-plan.md)
+Related: [IP Plan](../01-design/ip-plan.md) · [ADR-002: VLAN and IP design](../01-design/adr/adr-002-vlan-ip-design.md) · [ADR-005: Wi-Fi by VLAN](../01-design/adr/adr-005-wifi-by-vlan.md) · [Test Plan](../05-operations/test-plan.md)
 
 ## Design decisions
 
@@ -42,10 +42,10 @@ One small diagram per source VLAN, so every arrow and port label stands on its o
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart LR
-    MG["VLAN 10 MGMT<br/>ADM01 · HV01 · SW01"]
+    MG["VLAN 10 MGMT<br/>ADM01 · HV01 · SW01<br/>AP01 (stretch)"]
     SV["VLAN 20 SERVERS<br/>DC01 · FS01 · NAS01 · BKP01"]
-    US["VLAN 30 USERS<br/>WS01 · WS02"]
-    PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones"]
+    US["VLAN 30 USERS<br/>WS01 · WS02<br/>Wi-Fi laptops (stretch)"]
+    PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones<br/>PRN01 (stretch)"]
     FW(["DPE-FW01<br/>firewall itself"])
     NET(("Internet"))
     MG -->|"ADM01: any<br/>other hosts: AD, DNS, NTP to DC01"| SV
@@ -79,7 +79,7 @@ flowchart LR
 %%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart LR
     SV["VLAN 20 SERVERS<br/>DC01 · FS01 · NAS01 · BKP01"]
-    MG["VLAN 10 MGMT<br/>ADM01 · HV01 · SW01"]
+    MG["VLAN 10 MGMT<br/>ADM01 · HV01 · SW01<br/>AP01 (stretch)"]
     FW(["DPE-FW01<br/>firewall itself"])
     NET(("Internet"))
     SV -->|"BKP01 to HV01: Veeam ports"| MG
@@ -108,9 +108,9 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart LR
-    US["VLAN 30 USERS<br/>WS01 · WS02"]
+    US["VLAN 30 USERS<br/>WS01 · WS02<br/>Wi-Fi laptops (stretch)"]
     SV["VLAN 20 SERVERS<br/>DC01 · FS01 · NAS01 · BKP01"]
-    PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones"]
+    PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones<br/>PRN01 (stretch)"]
     NET(("Internet"))
     US -->|"DC01: AD, DNS, NTP<br/>FS01: SMB 445"| SV
     US -->|"print 9100, 631"| PR
@@ -138,7 +138,7 @@ flowchart LR
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart LR
-    PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones"]
+    PR["VLAN 40 PRINT/VOIP<br/>copier · plotter · phones<br/>PRN01 (stretch)"]
     SV["VLAN 20 SERVERS<br/>DC01 · FS01 · NAS01 · BKP01"]
     NET(("Internet"))
     PR -->|"DC01: DNS, NTP<br/>copier to FS01: SMB 445"| SV
@@ -340,6 +340,25 @@ First match wins, top to bottom. The last rule on every interface is an explicit
 
 !!! warning "Anti-lockout rule"
     OPNsense adds an automatic anti-lockout rule on its first LAN interface. MGMT rule 1 above replaced it in S4. DPE-ADM01 didn't exist yet, so rule 1 was tested from Desktop-76, with the VM console open as the way back in. The test is repeated from DPE-ADM01 in S9.
+
+## Wi-Fi and the printer (stretch goal)
+
+DPE-AP01 and DPE-PRN01 need **no new rules or aliases**. The access point tags each Wi-Fi network with its VLAN, so DPE-FW01 treats a wireless device exactly like a wired one on that VLAN.
+
+| Flow | Covered by | Result |
+| --- | --- | --- |
+| Laptop on `DPE-STAFF` signs in, opens network drives, browses the web | USERS 2, 3 and 7 | Allowed |
+| Staff PC or laptop prints to DPE-PRN01 (`10.10.40.52`) | USERS 5 (TCP 631 and 9100) | Allowed |
+| DPE-ADM01 opens the printer's web page | MGMT 6 (TCP 443) | Allowed |
+| DPE-PRN01 gets DNS and time, and reaches HP on 443 | PRINT 2 and 7 | Allowed |
+| DPE-PRN01 scans to DPE-FS01 | PRINT 3 allows only the copier (`10.10.40.51`) | Blocked by PRINT 4 |
+| Phone on `DPE-GUEST` browses the internet | GUEST 1 and 4 | Allowed |
+| Phone on `DPE-GUEST` tries the printer or any lab address | GUEST 3 | Blocked, logged |
+| DPE-AP01 gets DNS and time, and checks for firmware | MGMT 4 and 8 | Allowed |
+| Any Wi-Fi device tries the DPE-AP01 web page (`10.10.10.3`) | USERS 6, PRINT 4, GUEST 3 | Blocked, logged |
+
+!!! note "Add the printer by address"
+    Automatic printer discovery uses multicast, which doesn't cross VLANs. Staff PCs add DPE-PRN01 by its address, `10.10.40.52`, so no discovery traffic has to be allowed.
 
 ## Interim host note
 

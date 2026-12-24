@@ -1,12 +1,12 @@
 # Network Topology
 
-> **Session:** D1 · **Date:** Dec 12, 2026 (updated Dec 19: switch label, port 1–2 cabling, interim host) · **Status:** Complete (design; built in D2, S1–S3)
+> **Session:** D1 · **Date:** Dec 12, 2026 (updated Dec 19: switch label, port 1–2 cabling, interim host; updated Dec 23: Wi-Fi design) · **Status:** Complete (design; built in D2, S1–S3)
 
 ## Summary
 
 These two diagrams show how Desert Peak Engineering's network is wired and how it is divided. The physical diagram shows every cable and switch port; the logical diagram shows the five VLANs, their subnets and which system lives where. Both use the same VLAN colors, which every diagram on this site follows.
 
-Related ADR: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-design.md) · Addressing detail: [IP Plan](ip-plan.md)
+Related ADR: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-design.md) · [ADR-005: Wi-Fi by VLAN](adr/adr-005-wifi-by-vlan.md) · Addressing detail: [IP Plan](ip-plan.md)
 
 ## VLAN color legend
 
@@ -19,27 +19,33 @@ Related ADR: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-design
 | 99 | GUEST | Gray |
 | Trunk | Tagged VLANs 10, 20, 30, 40, 99 | Navy (thick line) |
 | WAN | Home LAN, untrusted | Terracotta |
+| Wi-Fi | Wireless link, in its VLAN color | Dotted line |
 
 Dashed shapes are planned, future, stretch or interim devices. Select a diagram to open it full size in a new tab.
 
 !!! note "Interim host"
     These diagrams show the final design on DPE-HV01. Until MG1, the lab VMs run on Desktop-76 instead: its Ethernet moves to trunk port 8, it hosts `vSwitch-LAB`, and DPE-FW01's WAN uses the Hyper-V Default Switch. See [ADR-004](adr/adr-004-interim-host.md). The interim layout gets its own diagram in MG1.
 
+!!! note "Wi-Fi is designed, not built"
+    DPE-AP01, DPE-PRN01 and the three Wi-Fi networks are a stretch goal, outside the rock. The diagrams show them dashed. Until they are set up, switch port 2 stays an access port on VLAN 40, as built in D2.
+
 ## Physical topology
 
-[![Physical topology: home router to DPE-HV01 NIC 2 for the firewall WAN; DPE-HV01 NIC 1 trunked to DPE-SW01 port 8; BMC on port 6; access ports for phone, plotter, test laptop, guest device and the admin PC](../assets/diagrams/physical-topology.drawio.svg)](../assets/diagrams/physical-topology.drawio.svg){ target="_blank" }
+[![Physical topology: home router to DPE-HV01 NIC 2 for the firewall WAN; DPE-HV01 NIC 1 trunked to DPE-SW01 port 8; BMC on port 6; access ports for a phone, test laptop, guest device and the admin PC; planned access point DPE-AP01 on port 2 with a printer, staff laptop and guest phone on Wi-Fi](../assets/diagrams/physical-topology.drawio.svg)](../assets/diagrams/physical-topology.drawio.svg){ target="_blank" }
 
 | Link | From | To | Carries |
 | --- | --- | --- | --- |
 | WAN | Home router | DPE-HV01 NIC 2 | DPE-FW01 WAN only (own Hyper-V switch) |
 | Trunk | DPE-HV01 NIC 1 | DPE-SW01 port 8 | VLANs 10, 20, 30, 40, 99, all tagged |
 | BMC | DPE-HV01 BMC | DPE-SW01 port 6 | VLAN 10 |
-| Access | DPE-SW01 ports 1–5 | Endpoints | One VLAN each (port plan on the [IP Plan](ip-plan.md)) |
+| Access | DPE-SW01 ports 1, 3, 4 and 5 | Endpoints | One VLAN each (port plan on the [IP Plan](ip-plan.md)) |
+| Access point (stretch) | DPE-SW01 port 2 | DPE-AP01 | VLAN 10 untagged for management; VLANs 30, 40 and 99 tagged, one per Wi-Fi network; PoE power |
+| Wi-Fi (stretch) | DPE-AP01 | Printer, staff laptops, guest phones | `DPE-PRINT` (VLAN 40), `DPE-STAFF` (VLAN 30), `DPE-GUEST` (VLAN 99) |
 | USB | DPE-HV01 USB 3.0 | DPE-USB01 | Backup copy jobs only; unplugged between jobs |
 
 ## Logical network
 
-[![Logical network: DPE-FW01 routes between five VLANs (10 MGMT, 20 SERVERS, 30 USERS, 40 PRINT/VOIP, 99 GUEST), each 10.10.VLAN.0/24 with gateway .1, showing each system and its address, plus Desktop-76 as the interim host](../assets/diagrams/logical-network.drawio.svg)](../assets/diagrams/logical-network.drawio.svg){ target="_blank" }
+[![Logical network: DPE-FW01 routes between five VLANs (10 MGMT, 20 SERVERS, 30 USERS, 40 PRINT/VOIP, 99 GUEST), each 10.10.VLAN.0/24 with gateway .1, showing each system and its address, plus Desktop-76 as the interim host and the planned access point, printer and Wi-Fi networks](../assets/diagrams/logical-network.drawio.svg)](../assets/diagrams/logical-network.drawio.svg){ target="_blank" }
 
 ## Design decisions
 
@@ -47,6 +53,7 @@ Dashed shapes are planned, future, stretch or interim devices. Select a diagram 
 | --- | --- | --- |
 | Diagram tool | draw.io, saved as `.drawio.svg` | Renders on the site and stays editable: the file carries its own diagram source |
 | One legend | Same VLAN colors in every diagram | A reader learns the colors once |
+| Wi-Fi (stretch) | One access point on a trunk port, one Wi-Fi network per VLAN | Wireless devices meet the same firewall rules as wired ones ([ADR-005](adr/adr-005-wifi-by-vlan.md)) |
 | WAN path | Separate server NIC, not through the switch | Home traffic never touches lab hardware |
 
 ## Configuration

@@ -47,6 +47,9 @@ Each work session has a code. Pages, journal entries, tables and image names use
 
 Each session's page is linked here once it is written. That makes 28 sessions: P0–P3, D1–D4, SV1–SV3, S1–S12, MG1, W1–W3 and the B1 buffer.
 
+!!! note "Stretch goal: Wi-Fi by VLAN"
+    Setting up the access point and printer ([ADR-005](../01-design/adr/adr-005-wifi-by-vlan.md)) happens after S7 if time allows. It is not one of the 28 sessions and no milestone depends on it.
+
 ## Weekly milestones
 
 The rock is checked every Monday as **On Track** or **Off Track** against the previous week's milestone. Off Track gets fixed the same night with IDS (Identify the real issue, Discuss options, Solve with one action, an owner and a date).

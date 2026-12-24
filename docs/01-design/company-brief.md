@@ -107,6 +107,7 @@ The delivery is accepted when every item below is proven on this site.
 | Department and Projects file shares | Microsoft 365 tenant, email and Teams setup |
 | Veeam backups to a NAS VM plus an offline USB copy | Cloud or offsite backup copy |
 | Group Policy baseline and Windows LAPS | Formal CIS benchmark hardening (stretch) |
+| Wired connections for PCs, phones and printers | Office Wi-Fi for staff, printing and guests (stretch goal: [ADR-005](adr/adr-005-wifi-by-vlan.md)) |
 | Office-based staff | Remote access VPN for staff (stretch goal: WireGuard) |
 | Documentation, validation and runbooks | 802.1X network access control (stretch) |
 

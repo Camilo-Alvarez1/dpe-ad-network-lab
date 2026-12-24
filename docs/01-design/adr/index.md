@@ -8,5 +8,6 @@ An Architecture Decision Record (ADR) captures one significant design decision: 
 | [ADR-002](adr-002-vlan-ip-design.md) | VLAN and IP addressing design | Accepted | D1 |
 | [ADR-003](adr-003-ad-domain-name.md) | AD domain name: `ad.desertpeakeng.com` | Accepted | D3 |
 | [ADR-004](adr-004-interim-host.md) | Interim Hyper-V host (Desktop-76) and migration to DPE-HV01 in MG1 | Accepted | Dec 19 plan change |
+| [ADR-005](adr-005-wifi-by-vlan.md) | Wi-Fi by VLAN: one access point, three Wi-Fi networks, none for MGMT | Accepted (stretch goal, not built yet) | Dec 23 design addition |
 
 Statuses follow the template: **Proposed**, **Accepted** or **Superseded**. New ADRs start from the [ADR template](adr-template.md).
