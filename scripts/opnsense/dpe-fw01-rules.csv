@@ -1,0 +1,43 @@
+@uuid,enabled,sequence,action,quick,interface,direction,ipprotocol,protocol,icmptype,source_net,source_not,destination_net,destination_not,destination_port,log,description
+6c45cfed-b538-4bb6-a4b3-758cd6f9d169,1,1010,pass,1,lan,in,inet,TCP,,lan,0,lanip,0,443,0,MGMT-01a Firewall web UI from MGMT
+51d18ad0-e3de-4db4-a33e-665af38b0038,1,1011,pass,1,lan,in,inet,TCP,,lan,0,lanip,0,22,0,MGMT-01b Firewall SSH from MGMT
+d5718093-6032-4412-a0cd-fecabe4ac368,1,1020,pass,1,lan,in,inet,ICMP,echoreq,lan,0,lanip,0,,0,MGMT-02 Ping the gateway
+567915ad-61c6-4ec7-ac2c-4c6150929704,1,1030,pass,1,lan,in,inet,any,,DPE_ADM01,0,opt1,0,,0,MGMT-03 Admin workstation manages servers (R-09)
+18c47571-9901-4151-904f-b01f4ab4796a,1,1040,pass,1,lan,in,inet,TCP,,lan,0,DPE_DC01,0,PORTS_AD_TCP,0,MGMT-04a AD and DNS to DC01 (TCP)
+803d1211-af63-45b5-afec-4a14264eaa4f,1,1041,pass,1,lan,in,inet,UDP,,lan,0,DPE_DC01,0,PORTS_AD_UDP,0,"MGMT-04b AD, DNS and time to DC01 (UDP)"
+188f14f1-7671-4c24-8c41-1218b1e50c77,1,1050,pass,1,lan,in,inet,ICMP,echoreq,DPE_ADM01,0,"opt2,opt3",0,,0,MGMT-05 Admin workstation pings USERS and PRINTVOIP
+f537043d-3b98-4360-99a8-e69dbb3d038b,1,1060,pass,1,lan,in,inet,TCP,,DPE_ADM01,0,opt3,0,443,0,MGMT-06 Printer and phone web UIs
+bce635c6-5899-4d1c-806a-d29cfd2ffefd,1,1070,block,1,lan,in,inet,any,,lan,0,RFC1918_ALL,0,,1,"MGMT-07 No other lab VLANs, no home LAN"
+69af03ab-1902-4d23-bd75-b290c029a2fe,1,1080,pass,1,lan,in,inet,TCP/UDP,,lan,0,RFC1918_ALL,1,PORTS_WEB,0,MGMT-08 Web to the internet only
+55467767-265e-4013-8f07-1e915dbaad7c,1,1090,block,1,lan,in,inet46,any,,any,0,any,0,,1,MGMT-09 Default deny
+4b1bbacd-6679-4e43-b806-45879ded9249,1,2010,pass,1,opt1,in,inet,UDP,,DPE_DC01,0,opt1ip,0,123,0,SERVERS-01 DC01 time source
+186651da-4ca6-4428-a7b4-29a68a0e2861,1,2020,pass,1,opt1,in,inet,ICMP,echoreq,opt1,0,opt1ip,0,,0,SERVERS-02 Ping the gateway
+521eeeab-0b9e-4d91-9cc4-237cc6f8808e,1,2030,pass,1,opt1,in,inet,TCP,,DPE_BKP01,0,DPE_HV01,0,PORTS_VEEAM_HV,0,SERVERS-03 Veeam host-level VM backups (W2)
+31863a55-1f83-4557-99e5-74777fa56b28,1,2040,block,1,opt1,in,inet,any,,opt1,0,RFC1918_ALL,0,,1,"SERVERS-04 No other lab VLANs, no home LAN"
+3f510123-6205-4372-bfb0-b89fc2a4262d,1,2050,pass,1,opt1,in,inet,TCP/UDP,,DPE_DC01,0,RFC1918_ALL,1,53,0,SERVERS-05 DNS forwarders (S6)
+97da642b-3baa-4b0c-bd8f-468de637fb4b,1,2060,pass,1,opt1,in,inet,TCP/UDP,,opt1,0,RFC1918_ALL,1,PORTS_WEB,0,SERVERS-06 Web to the internet only
+247fb999-8f89-4f23-a53c-9d87a0389667,1,2070,block,1,opt1,in,inet46,any,,any,0,any,0,,1,SERVERS-07 Default deny
+6169a649-1a0c-410a-b56c-b8624ff92148,1,3010,pass,1,opt2,in,inet,ICMP,echoreq,opt2,0,opt2ip,0,,0,USERS-01 Ping the gateway
+7a88e643-dcdd-457c-87e6-810a127aaf9a,1,3020,pass,1,opt2,in,inet,TCP,,opt2,0,DPE_DC01,0,PORTS_AD_TCP,0,"USERS-02a Sign-in, DNS and Group Policy (TCP)"
+edacf9f5-435b-4633-b9c2-445d5ea3199d,1,3021,pass,1,opt2,in,inet,UDP,,opt2,0,DPE_DC01,0,PORTS_AD_UDP,0,"USERS-02b Sign-in, DNS and time (UDP)"
+c5a70534-9878-4e76-80c8-867e2de71700,1,3030,pass,1,opt2,in,inet,TCP,,opt2,0,DPE_FS01,0,445,0,USERS-03 Network drives (R-03)
+9851a2a9-e76c-4e17-b3ba-da8e8da9ac50,1,3040,pass,1,opt2,in,inet,ICMP,echoreq,opt2,0,"DPE_DC01,DPE_FS01",0,,0,USERS-04 Ping DC01 and FS01
+246b302e-3c50-40aa-a26e-fe820e66885e,1,3050,pass,1,opt2,in,inet,TCP,,opt2,0,opt3,0,PORTS_PRINT,0,USERS-05 Printing
+86235586-2d0c-45a1-a466-6ef258c9f43d,1,3060,block,1,opt2,in,inet,any,,opt2,0,RFC1918_ALL,0,,1,"USERS-06 No MGMT, no guests, no home LAN"
+260a54be-f579-4b50-899e-3bdc3ef3fe7e,1,3070,pass,1,opt2,in,inet,TCP/UDP,,opt2,0,RFC1918_ALL,1,PORTS_WEB,0,USERS-07 Web and Microsoft 365
+620bf17e-10c5-41fb-a47e-24d20e5e93a3,1,3080,block,1,opt2,in,inet46,any,,any,0,any,0,,1,USERS-08 Default deny (includes direct DNS)
+0d50346f-7a97-4e56-a4d8-4611793732fa,1,4010,pass,1,opt3,in,inet,ICMP,echoreq,opt3,0,opt3ip,0,,0,PRINT-01 Ping the gateway
+110a5d43-7904-4ed5-8122-5d24056b9ffd,1,4020,pass,1,opt3,in,inet,TCP/UDP,,opt3,0,DPE_DC01,0,53,0,PRINT-02a DNS to DC01
+bc8770df-a0fb-4189-8e34-e6d2e09b9ca9,1,4021,pass,1,opt3,in,inet,UDP,,opt3,0,DPE_DC01,0,123,0,PRINT-02b Time from DC01
+76eb873e-4a0e-44b4-9a49-4576e55c83ef,1,4030,pass,1,opt3,in,inet,TCP,,DPE_COPIER,0,DPE_FS01,0,445,0,PRINT-03 Copier scan to folder
+d85150d9-0f76-4b68-8353-3319f1fd1f7f,1,4040,block,1,opt3,in,inet,any,,opt3,0,RFC1918_ALL,0,,1,"PRINT-04 No other lab VLANs, no home LAN"
+e24eefe5-95a1-4784-882a-17bcd7350da6,1,4050,pass,1,opt3,in,inet,TCP/UDP,,opt3,0,RFC1918_ALL,1,PORTS_SIP,0,PRINT-05 Phones register with the cloud service
+5dccb1c4-aa77-4fd9-950a-41d1c7e4f142,1,4060,pass,1,opt3,in,inet,UDP,,opt3,0,RFC1918_ALL,1,PORTS_RTP,0,PRINT-06 Call audio
+0dda8ccb-69df-4326-8695-be4f2822b7cc,1,4070,pass,1,opt3,in,inet,TCP,,opt3,0,RFC1918_ALL,1,443,0,PRINT-07 Phone provisioning and firmware
+07509ac9-fc8b-4df7-8691-912ca13fab8f,1,4080,block,1,opt3,in,inet46,any,,any,0,any,0,,1,PRINT-08 Default deny
+8c9fc1f6-c882-4fba-a4f3-fe615c644a63,1,9910,pass,1,opt4,in,inet,TCP/UDP,,opt4,0,opt4ip,0,53,0,GUEST-01 DNS from Unbound
+e7a20e4f-292a-4a8c-b92a-a9144937a4ed,1,9920,block,1,opt4,in,inet,any,,opt4,0,(self),0,,1,GUEST-02 No firewall access from guests
+7ef18128-0218-4cb8-b84d-1b511e69f861,1,9930,block,1,opt4,in,inet,any,,opt4,0,RFC1918_ALL,0,,1,"GUEST-03 No lab, no home LAN"
+c424c87d-bc9c-435f-a01c-5b0c8971369a,1,9940,pass,1,opt4,in,inet,any,,opt4,0,RFC1918_ALL,1,,0,GUEST-04 Internet only
+e371aae3-4d4d-49f0-bd76-02944a70c255,1,9950,block,1,opt4,in,inet46,any,,any,0,any,0,,1,GUEST-05 Default deny
+f0cc6b6e-db26-43dc-b62a-338fc2471458,1,10010,block,1,wan,in,inet46,any,,any,0,any,0,,1,"WAN-01 Default deny, no port forwards"

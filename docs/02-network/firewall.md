@@ -29,8 +29,8 @@ Related: [ADR-002: VLAN and IP design](../01-design/adr/adr-002-vlan-ip-design.m
 | Admin access | Web GUI over HTTPS only, reached from MGMT (VLAN 10). Root password in Bitwarden. | Interfaces added after the wizard start with no pass rules, so only MGMT reaches the GUI. A named admin account replaces daily use of root in S4. |
 | Config backup | Full XML kept privately; a scrubbed copy is published | The full file holds the root password hash and the GUI's private key. The scrubbed copy shows the whole configuration with secrets replaced by `REDACTED`. |
 
-!!! warning "Rules come in S4"
-    S3 builds interfaces, not policy. Until the S4 rules are in place, MGMT keeps OPNsense's default "allow LAN to any" rule, and the other four VLANs have no pass rules at all (everything from them is dropped). The lab-to-home block from the [Firewall Traffic Matrix](firewall-matrix.md) is enforced in S4. Only Desktop-76 sits on the lab VLANs today.
+!!! note "Rules were added in S4"
+    S3 built interfaces, not policy. The rules are now in place and tested: see [Firewall Rules](firewall-rules.md). At the end of S3, MGMT still had OPNsense's default "allow LAN to any" rule, and the other four VLANs had no pass rules at all (everything from them was dropped).
 
 ### Interfaces
 

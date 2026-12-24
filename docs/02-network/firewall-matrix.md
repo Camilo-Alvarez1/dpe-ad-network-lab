@@ -1,6 +1,6 @@
 # Firewall Traffic Matrix
 
-> **Session:** D4 · **Date:** Dec 19, 2026 (diagrams redrawn Dec 20) · **Status:** Complete (design; rules built and tested in S4)
+> **Session:** D4 · **Date:** Dec 19, 2026 (diagrams redrawn Dec 20) · **Status:** Complete (design D4; rules built in S4, Dec 23: [Firewall Rules](firewall-rules.md))
 
 ## Summary
 
@@ -266,6 +266,8 @@ Aliases keep rules readable and mean an IP changes in one place.
 
 ## Rules by interface (built in S4)
 
+In OPNsense, MGMT 1, MGMT 4, USERS 2 and PRINT 2 are each split into two rules (`a` and `b`), so these 38 rules became 42.
+
 First match wins, top to bottom. The last rule on every interface is an explicit **block any, log**.
 
 === "MGMT (10)"
@@ -337,7 +339,7 @@ First match wins, top to bottom. The last rule on every interface is an explicit
     | 1 | Block, log | Any | Any | Any | Any | Default deny; no port forwards |
 
 !!! warning "Anti-lockout rule"
-    OPNsense adds an automatic anti-lockout rule on its first LAN interface. In S4 the MGMT rule 1 above replaces it, and the automatic rule is disabled only after rule 1 is tested from DPE-ADM01, so the web UI is never lost.
+    OPNsense adds an automatic anti-lockout rule on its first LAN interface. MGMT rule 1 above replaced it in S4. DPE-ADM01 didn't exist yet, so rule 1 was tested from Desktop-76, with the VM console open as the way back in. The test is repeated from DPE-ADM01 in S9.
 
 ## Interim host note
 
@@ -345,7 +347,7 @@ Until MG1 the firewall runs on Desktop-76 with its WAN on the Hyper-V Default Sw
 
 ## Validation (S4)
 
-The matrix is proven by the tests **FW-01 to FW-17** in the [Test Plan](../05-operations/test-plan.md#firewall-matrix-tests-dod-2): one test per allowed flow and per important block, run from a real device on each VLAN. S4 records expected vs actual results there and on the Firewall Rules page.
+The matrix is proven by the tests **FW-01 to FW-17** in the [Test Plan](../05-operations/test-plan.md#firewall-matrix-tests-dod-2): one test per allowed flow and per important block, run from a real device on each VLAN. Expected and actual results are on the [Firewall Rules](firewall-rules.md#validation) page.
 
 ## References
 

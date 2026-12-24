@@ -1,0 +1,111 @@
+{
+  "aliases": {
+    "alias": {
+      "b68d2e5f-a6aa-511b-aa99-39f1a3ce6c35": {
+        "enabled": "1",
+        "name": "DPE_DC01",
+        "type": "host",
+        "content": "10.10.20.10",
+        "description": "DPE-DC01 domain controller: AD, DNS, DHCP (VLAN 20)"
+      },
+      "db17c8c7-1bfc-5751-9160-1566c6a50457": {
+        "enabled": "1",
+        "name": "DPE_FS01",
+        "type": "host",
+        "content": "10.10.20.20",
+        "description": "DPE-FS01 file server (VLAN 20)"
+      },
+      "7a2b3c98-5676-59b1-a6d1-9be8ab7600f2": {
+        "enabled": "1",
+        "name": "DPE_BKP01",
+        "type": "host",
+        "content": "10.10.20.40",
+        "description": "DPE-BKP01 Veeam backup server (VLAN 20)"
+      },
+      "ee2eaae9-7466-5207-8259-737d48ee5f1e": {
+        "enabled": "1",
+        "name": "DPE_ADM01",
+        "type": "host",
+        "content": "10.10.10.50",
+        "description": "DPE-ADM01 admin workstation (VLAN 10)"
+      },
+      "063c04ad-8ffc-5171-ade7-c91b1cfb8ff8": {
+        "enabled": "1",
+        "name": "DPE_HV01",
+        "type": "host",
+        "content": "10.10.10.10",
+        "description": "DPE-HV01 Hyper-V host (VLAN 10)"
+      },
+      "c35d87e0-a73a-5cba-8f40-2a1bfefa01fd": {
+        "enabled": "1",
+        "name": "DPE_COPIER",
+        "type": "host",
+        "content": "10.10.40.51",
+        "description": "Office copier, scan to folder (VLAN 40)"
+      },
+      "1429b9e9-9448-5191-a9ca-237935ce0ac8": {
+        "enabled": "1",
+        "name": "HOME_LAN",
+        "type": "network",
+        "content": "192.168.0.0/24",
+        "description": "Home network, never reachable from the lab"
+      },
+      "55ada728-3a08-5b8c-8dca-77e1f671d77e": {
+        "enabled": "1",
+        "name": "RFC1918_ALL",
+        "type": "network",
+        "content": "10.0.0.0/8\n172.16.0.0/12\n192.168.0.0/16",
+        "description": "All private IPv4 ranges (RFC 1918)"
+      },
+      "a5cb653a-b874-5a0a-bfe5-72d42aa9a427": {
+        "enabled": "1",
+        "name": "PORTS_AD_TCP",
+        "type": "port",
+        "content": "53\n88\n135\n389\n445\n464\n636\n3268\n3269\n49152:65535",
+        "description": "Active Directory client ports, TCP"
+      },
+      "2765dc9e-543b-5b30-ac7c-fbe0057a8872": {
+        "enabled": "1",
+        "name": "PORTS_AD_UDP",
+        "type": "port",
+        "content": "53\n88\n123\n389\n464",
+        "description": "Active Directory client ports, UDP (includes NTP)"
+      },
+      "8969f0be-9da2-5495-8635-103f91247d5d": {
+        "enabled": "1",
+        "name": "PORTS_WEB",
+        "type": "port",
+        "content": "80\n443",
+        "description": "Web: HTTP, HTTPS and QUIC"
+      },
+      "ed2d091b-1b1d-54ca-a2d0-dcf1e61a10c8": {
+        "enabled": "1",
+        "name": "PORTS_PRINT",
+        "type": "port",
+        "content": "631\n9100",
+        "description": "Printing: IPP and raw 9100"
+      },
+      "ee091f64-58f9-586e-aa73-cfa29136b402": {
+        "enabled": "1",
+        "name": "PORTS_VEEAM_HV",
+        "type": "port",
+        "content": "135\n445\n2500:3300\n6160\n6162\n6163\n49152:65535",
+        "description": "Veeam to Hyper-V host ports"
+      },
+      "4079b9fd-d3d7-50f5-be35-2d6ddbe21626": {
+        "enabled": "1",
+        "name": "PORTS_SIP",
+        "type": "port",
+        "content": "5060\n5061",
+        "description": "Cloud phone registration (SIP)"
+      },
+      "f85a2cc4-54e7-5838-aed4-2ab4e62c92fc": {
+        "enabled": "1",
+        "name": "PORTS_RTP",
+        "type": "port",
+        "content": "10000:20000",
+        "description": "Cloud phone call audio (RTP)"
+      }
+    }
+  }
+}

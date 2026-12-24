@@ -67,6 +67,14 @@ Run in S4, again after MG1, and again in S11. One test per allowed flow and per 
 | FW-16 | BKP01 (20) | `Test-NetConnection 10.10.10.10 -Port 445` | True (Veeam to host); same test from FS01 is False |
 | FW-17 | OPNsense | Firewall › Log Files › Live View while repeating FW-06 | Block entry logged on the USERS interface |
 
+### Results so far
+
+| Run | Date | Passed | Waiting |
+| --- | --- | --- | --- |
+| S4 (interim host) | Dec 23, 2026 | FW-04 (by IP), FW-05 to FW-09, FW-11 (from Desktop-76), FW-12 to FW-14, FW-17, and the block halves of FW-15 and FW-16 | FW-01, FW-02, FW-03, FW-10, the DNS half of FW-15 and the allowed half of FW-16: their servers don't exist yet |
+
+Details and evidence: [Firewall Rules](../02-network/firewall-rules.md#validation). The tests ran from DPE-TEST01, a temporary VM, in place of WS01 and the guest device.
+
 ## DNS and DHCP (DoD 3)
 
 | ID | Test | Command / action | Expected | First run |
@@ -132,7 +140,7 @@ Full commands are in [Group Policy Design](../04-endpoints/gpo-design.md#validat
 | --- | --- | --- | --- |
 | MG-01 | `Get-VMHostSupportedVersion -Default` on Desktop-76 and DPE-HV01 | HV01 supports every exported VM's configuration version | MG1 |
 | MG-02 | Downtime timer from first shutdown to last post-move test | Recorded in the migration runbook | MG1 |
-| MG-03 | Post-move re-test: FW-01 to FW-17, DN-01, DN-03 | All pass on DPE-HV01 | MG1 |
+| MG-03 | Post-move re-test: FW-01 to FW-17 (except tests whose servers come later), DN-01, DN-03 | All pass on DPE-HV01 | MG1 |
 | MG-04 | Old copies removed from Desktop-76 | `Get-VM` on Desktop-76 lists no lab VMs (no DC can run twice) | MG1 |
 
 ## Break/fix scenarios (DoD 8)

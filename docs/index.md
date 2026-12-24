@@ -117,6 +117,9 @@ flowchart TB
 | D3 | AD domain ADR, OU and AGDLP group design, user CSV and four PowerShell build scripts | Done · Dec 19, 2026 | [AD Design](03-identity/ad-design.md) · [Journal](06-journal/2026-12-19-d3.md) |
 | D4 | Firewall traffic matrix, Group Policy design, 69-test validation plan | Done · Dec 19, 2026 | [Firewall Matrix](02-network/firewall-matrix.md) · [GPO Design](04-endpoints/gpo-design.md) · [Test Plan](05-operations/test-plan.md) · [Journal](06-journal/2026-12-19-d4.md) |
 | SV1–SV3 | Server inventory, cleaning, firmware, wipe and RAID | Waiting for the server | |
-| S2–S9 | Virtual switching, firewall, DC, DNS, DHCP, AD structure, workstations (first on the interim host) | Next | |
+| S2 | Hyper-V virtual switching with VLAN trunking, on the interim host | Done · Dec 20, 2026 | [Virtual Switching](02-network/virtual-switching.md) · [Journal](06-journal/2026-12-20-s2.md) |
+| S3 | OPNsense firewall with a gateway on all five VLANs, scrubbed config backup | Done · Dec 22, 2026 | [Firewall](02-network/firewall.md) · [Journal](06-journal/2026-12-22-s3.md) |
+| S4 | 42 firewall rules from the traffic matrix, named admin account, 17 of 17 checks passed | Done · Dec 23, 2026 | [Firewall Rules](02-network/firewall-rules.md) · [Journal](06-journal/2026-12-23-s4.md) |
+| S5–S9 | DC, DNS, DHCP, AD structure, workstations (first on the interim host) | Next | |
 
 Every session and what it delivers: [Session Key](00-project/sessions.md).

@@ -31,7 +31,7 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | MG1 | Migrate lab VMs from Desktop-76 (interim host) to DPE-HV01: cold export/import, post-move tests, timed downtime, runbook ([ADR-004](../01-design/adr/adr-004-interim-host.md)) | Planned |
 | S2 | Virtual switching (on the interim host) | Done · [Virtual Switching](../02-network/virtual-switching.md) |
 | S3 | Firewall VM (on the interim host) | Done · [Firewall](../02-network/firewall.md) |
-| S4 | Firewall rules and testing | Planned |
+| S4 | Firewall rules and testing (on the interim host) | Done · [Firewall Rules](../02-network/firewall-rules.md) |
 | S5 | Build DPE-DC01 | Planned |
 | S6 | DNS | Planned |
 | S7 | DHCP | Planned |
@@ -58,7 +58,7 @@ The rock is checked every Monday as **On Track** or **Off Track** against the pr
 | M2 | Dec 21–27 | D2, D3 | Switch configured with a scrubbed config backup; AD design, scripts and AD diagram published; written OK from work to wipe the server |
 | M3 | Dec 28–Jan 3 | D4, SV1–SV3 | Test plan, firewall matrix and GPO design published; server inventoried, cleaned, wiped and RAID configured (S2 and S3 done on the interim host if the server isn't installed yet) |
 | M4 | Jan 4–10 | S1, MG1 | DPE-HV01 runs Hyper-V; firewall gateways on all five VLANs; VMs moved from the interim host and re-tested; migration runbook published |
-| M5 | Jan 11–17 | S4, S5, S6 | Firewall rules match the matrix and pass their tests; DC01 promoted, `dcdiag` clean; DNS works from every VLAN |
-| M6 | Jan 18–24 | S7, S8, S9, W1, W2 | DHCP on every client VLAN; AD built from scripts; workstations joined; department shares; Veeam backups and USB copy succeed |
+| M5 | Jan 11–17 | S4, S5, S6 | Firewall rules match the matrix and pass every test whose servers exist; DC01 promoted, `dcdiag` clean; DNS works from every VLAN |
+| M6 | Jan 18–24 | S7, S8, S9, W1, W2 | DHCP on every client VLAN; AD built from scripts; workstations joined; department shares; Veeam backups and USB copy succeed; the remaining firewall tests (FW-03, FW-10, FW-16) pass |
 | M7 | Jan 25–31 | S10, S11, W3, S12 (B1 buffer) | GPOs and LAPS validated; validation checklist and break/fix runbooks done; restores timed; as-built, v1.0 and video done |
 

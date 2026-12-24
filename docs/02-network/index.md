@@ -8,4 +8,4 @@ How Desert Peak Engineering's network is built: the physical switch, Hyper-V vir
 | [Firewall Traffic Matrix](firewall-matrix.md) | D4 | Complete (design) |
 | [Virtual Switching](virtual-switching.md) | S2 (on the interim host, [ADR-004](../01-design/adr/adr-004-interim-host.md)) | Complete (interim host) |
 | [Firewall (DPE-FW01)](firewall.md) | S3 (on the interim host) | Complete (interim host) |
-| Firewall Rules | S4 | Planned |
+| [Firewall Rules](firewall-rules.md) | S4 (on the interim host) | Complete (interim host) |
