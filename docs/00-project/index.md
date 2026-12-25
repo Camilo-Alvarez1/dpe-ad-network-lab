@@ -10,13 +10,13 @@ This project is **rock 1 of 3** for Q1 2027. My company runs on EOS (the Entrepr
 
 ### Definition of Done
 
-All nine must be true on Feb 1, 2027. The [Test Plan](../05-operations/test-plan.md) maps every test to one of these items (DoD 1–9).
+All nine must be true on Feb 1, 2027. The [Test Plan](../05-operations/test-plan.md) maps its tests to these items (DoD 1–9). The Wi-Fi tests (WF) prove a stretch goal and map to none.
 
 | # | Done when |
 | --- | --- |
 | 1 | DPE-HV01 is wiped with a sanitization record and runs Windows Server 2025 with Hyper-V, and every lab VM runs on it; any VM built early on the interim host (Desktop-76) is moved with a tested, timed migration runbook. |
 | 2 | DPE-SW01 and DPE-FW01 carry VLANs 10, 20, 30, 40 and 99; firewall rules match the [Firewall Traffic Matrix](../02-network/firewall-matrix.md), and the lab cannot reach the home network. |
-| 3 | DPE-DC01 runs AD DS for `ad.desertpeakeng.com`, plus DNS and DHCP for every client VLAN; `dcdiag` is clean. |
+| 3 | DPE-DC01 runs AD DS for `ad.desertpeakeng.com`, plus DNS and DHCP for every client VLAN except guest, which DPE-FW01 serves; `dcdiag` is clean. |
 | 4 | OUs, users and groups are built from the PowerShell scripts in the repo. |
 | 5 | DPE-WS01, DPE-WS02 and DPE-ADM01 are domain-joined, with Group Policy (including drive maps) and Windows LAPS proven by `gpresult`. |
 | 6 | DPE-FS01 serves department shares with AGDLP permissions, access-based enumeration and shadow copies. |
@@ -53,11 +53,12 @@ Weekly milestones (M0–M7) and the session plan are on the [Session Key](sessio
 
 ## What each section still needs
 
-Every section now has its design pages. The build pages below are still to come.
+Every section except server prep now has its design pages. The build pages below are still to come.
 
 | Section | Published | Still to come | Sessions |
 | --- | --- | --- | --- |
-| [Design](../01-design/index.md) | Company brief, IP plan, topology, ADR-002 to ADR-005 | ADR-001 accepted after the hardware check, server hardware inventory | SV1 |
+| Server prep | None yet | Server hardware inventory, cleaning, sanitization record and RAID, Hyper-V host install | SV1–SV3, S1 |
+| [Design](../01-design/index.md) | Company brief, IP plan, topology, ADR-002 to ADR-005 | ADR-001 accepted after the hardware check | SV1 |
 | [Network](../02-network/index.md) | Physical switch, firewall traffic matrix, virtual switching, firewall, firewall rules and test results | Post-move checks on DPE-HV01; Wi-Fi page if that stretch goal is built | MG1 |
 | [Identity](../03-identity/index.md) | AD design and build scripts | DC01 build, DNS, DHCP, AD structure built from the scripts | S5–S8 |
 | [Endpoints](../04-endpoints/index.md) | Group Policy design | Workstations, file server and network drives, Group Policy and LAPS build | S9, W1, S10 |

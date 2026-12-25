@@ -3,14 +3,14 @@
 Every component page on this site follows the same layout, so a reader always knows where to find the design, the configuration and the proof. Copy the block below into a new page and replace the placeholders.
 
 !!! note "Conventions"
-    - File and image names: lowercase with hyphens (`dhcp.md`, `s7-dhcp-scope.png`).
+    - File and image names: lowercase with hyphens (`dhcp.md`, `s7-dhcp-scope.png`). An image name starts with its session code.
     - Page titles: Title Case.
     - Present tense, plain and precise. No passwords, keys, serial numbers, MAC addresses or real client data.
     - Screenshots live in `docs/assets/img/` and enter the repo only through the [approval workflow](workflow.md).
 
 ```markdown
 # <Title>
-> **Session:** S0X · **Date:** Mon DD, YYYY · **Status:** Complete | In progress
+> **Session:** S7 · **Date:** Mon DD, YYYY · **Status:** Complete | In progress
 
 ## Summary
 Two or three sentences: what this component does for the business.
@@ -29,7 +29,7 @@ Related ADR: [ADR-0XX](../01-design/adr/adr-0xx-title.md)
     Get-Command
     ```
 
-    ![What the screenshot proves](../assets/img/s0x-topic.png)
+    ![What the screenshot proves](../assets/img/s7-topic.png)
 
 ## Validation
 | Test | Command | Expected | Actual |

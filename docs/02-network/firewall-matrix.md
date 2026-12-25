@@ -1,10 +1,10 @@
 # Firewall Traffic Matrix
 
-> **Session:** D4 · **Date:** Dec 19, 2026 (diagrams redrawn Dec 20; Wi-Fi and printer design added Dec 23) · **Status:** Complete (design D4; rules built in S4, Dec 23: [Firewall Rules](firewall-rules.md))
+> **Session:** D4 · **Date:** Dec 19, 2026 (diagrams redrawn Dec 20; Wi-Fi and printer design added Dec 23; SSH removed from the design Dec 24) · **Status:** Complete (design D4; rules built in S4, Dec 23: [Firewall Rules](firewall-rules.md))
 
 ## Summary
 
-This page defines every flow DPE-FW01 allows between Desert Peak Engineering's five VLANs, the internet and the home network. Anything not listed here is blocked and logged. Staff PCs reach only the domain controller, the file server and the printers; guests reach the internet and nothing else; only the admin workstation can manage servers; and no lab VLAN can reach the home network. It meets requirements R-07 and R-09 in the [Company Brief](../01-design/company-brief.md), and S4 builds the OPNsense rules straight from the tables below.
+This page defines every flow DPE-FW01 allows between Desert Peak Engineering's five VLANs, the internet and the home network. Anything not listed here is blocked and logged. Staff PCs reach only the domain controller, the file server and the printers; guests reach the internet and nothing else; only the admin workstation can manage servers; and no lab VLAN can reach the home network. It meets requirements R-07 and R-09 in the [Company Brief](../01-design/company-brief.md), and the OPNsense rules were built in S4 straight from the tables below.
 
 Related: [IP Plan](../01-design/ip-plan.md) · [ADR-002: VLAN and IP design](../01-design/adr/adr-002-vlan-ip-design.md) · [ADR-005: Wi-Fi by VLAN](../01-design/adr/adr-005-wifi-by-vlan.md) · [Test Plan](../05-operations/test-plan.md)
 
@@ -21,7 +21,7 @@ Related: [IP Plan](../01-design/ip-plan.md) · [ADR-002: VLAN and IP design](../
 | Time | Clients sync from DPE-DC01 (domain hierarchy); DPE-DC01 syncs from DPE-FW01 | One outbound time source, set in S3 |
 | Server management | RDP, WinRM and admin tools to servers only from DPE-ADM01 (`10.10.10.50`) | R-09: one locked-down admin machine |
 | Admin PC (Desktop-76) | Lives on VLAN 10 (`10.10.10.49`, a [named exception](../01-design/ip-plan.md#named-exception-desktop-76) to the naming and address rules), reaches DPE-SW01 and the DPE-FW01 web UI; manages VMs through the Hyper-V console, not RDP | Closes the D1 open item: VLAN 10 membership, no WAN-to-LAN rule; RDP stays limited to DPE-ADM01 |
-| Firewall management | Web UI (HTTPS) and SSH on `10.10.10.1` only, from VLAN 10 | The firewall can't be managed from user, guest or print VLANs |
+| Firewall management | Web UI (HTTPS) on `10.10.10.1` only, from VLAN 10; no SSH | The firewall can't be managed from user, guest or print VLANs, and the SSH service is off |
 | Printers and phones | Staff print to VLAN 40 (TCP 9100, 631); the copier scans to DPE-FS01 (SMB); phones use a cloud phone service (SIP, RTP, HTTPS) | VLAN 40 holds devices that are rarely patched, so they get only what they need |
 | Backups | DPE-BKP01 reaches the Hyper-V host on Veeam's ports | Veeam backs up VMs at the host level (W2) |
 | Same-VLAN traffic | Not filtered by the firewall (stays on the switch or vSwitch) | Servers on VLAN 20 talk directly: BKP01 to NAS01, FS01 to DC01 |
@@ -29,7 +29,7 @@ Related: [IP Plan](../01-design/ip-plan.md) · [ADR-002: VLAN and IP design](../
 
 ## Traffic matrix (diagrams)
 
-Colors follow the VLAN legend used on every diagram. The first five diagrams show every allowed flow with its ports, one source VLAN at a time; the last diagram shows the blocks that protect the home network and the lab. Everything not drawn is blocked and logged too.
+Colors follow the VLAN legend used on every diagram. The first five diagrams show the allowed flows with their ports, one source VLAN at a time; the last diagram shows the blocks that protect the home network and the lab. To keep the diagrams readable, some allowed pings (to each gateway, and from USERS to DC01 and FS01) appear only in the rule tables. Anything in neither the diagrams nor the tables is blocked and logged.
 
 ### Allowed flows
 
@@ -51,7 +51,7 @@ flowchart LR
     MG -->|"ADM01: any<br/>other hosts: AD, DNS, NTP to DC01"| SV
     MG -->|"ADM01: ping"| US
     MG -->|"ADM01: HTTPS, ping"| PR
-    MG -->|"HTTPS, SSH to 10.10.10.1"| FW
+    MG -->|"HTTPS to 10.10.10.1"| FW
     MG -->|"web"| NET
     classDef mgmt fill:#EFE6F7,stroke:#6A3D9A,stroke-width:2px,color:#1E2B3C
     classDef srv fill:#E1ECF9,stroke:#1F5FA8,stroke-width:2px,color:#1E2B3C
@@ -244,7 +244,7 @@ DHCP for VLANs 10, 30 and 40 is relayed by DPE-FW01 itself to DPE-DC01 (UDP 67),
 
 ## Aliases (built in S4)
 
-Aliases keep rules readable and mean an IP changes in one place.
+Aliases keep rules readable and mean an IP changes in one place. `HOME_LAN` is for reference only: no rule uses it, because `RFC1918_ALL` already covers the home network.
 
 | Alias | Type | Contents |
 | --- | --- | --- |
@@ -266,7 +266,10 @@ Aliases keep rules readable and mean an IP changes in one place.
 
 ## Rules by interface (built in S4)
 
-In OPNsense, MGMT 1, MGMT 4, USERS 2 and PRINT 2 are each split into two rules (`a` and `b`), so these 38 rules became 42.
+In OPNsense, MGMT 1, MGMT 4, USERS 2 and PRINT 2 were each split into two rules (`a` and `b`), so these 38 rules became 42.
+
+!!! note "Planned change: remove the SSH rule"
+    S4 also built `MGMT-01b`, which allows SSH (TCP 22) from MGMT. SSH is switched off on the firewall, so the rule does nothing and has been dropped from this design. It is still on the firewall today; removing it takes the count from 42 to 41.
 
 First match wins, top to bottom. The last rule on every interface is an explicit **block any, log**.
 
@@ -274,7 +277,7 @@ First match wins, top to bottom. The last rule on every interface is an explicit
 
     | # | Action | Proto | Source | Destination | Port | Purpose |
     | --- | --- | --- | --- | --- | --- | --- |
-    | 1 | Pass | TCP | MGMT net | This firewall (10.10.10.1) | 443, 22 | Firewall web UI and SSH |
+    | 1 | Pass | TCP | MGMT net | This firewall (10.10.10.1) | 443 | Firewall web UI |
     | 2 | Pass | ICMP | MGMT net | MGMT address | echo | Ping the gateway |
     | 3 | Pass | Any | `DPE_ADM01` | SERVERS net | Any | Admin workstation manages servers (R-09) |
     | 4 | Pass | TCP/UDP | MGMT net | `DPE_DC01` | `PORTS_AD_TCP` / `PORTS_AD_UDP` | Domain join, DNS, time for HV01 |
@@ -366,7 +369,7 @@ Until MG1 the firewall runs on Desktop-76 with its WAN on the Hyper-V Default Sw
 
 ## Validation (S4)
 
-The matrix is proven by the tests **FW-01 to FW-17** in the [Test Plan](../05-operations/test-plan.md#firewall-matrix-tests-dod-2): one test per allowed flow and per important block, run from a real device on each VLAN. Expected and actual results are on the [Firewall Rules](firewall-rules.md#validation) page.
+The matrix is proven by the tests **FW-01 to FW-18** in the [Test Plan](../05-operations/test-plan.md#firewall-matrix-tests-dod-2), which cover the main allowed flows and every important block, run from a device on the source VLAN. The plan also lists the allowed flows that have no test yet. Expected and actual results are on the [Firewall Rules](firewall-rules.md#validation) page.
 
 ## References
 

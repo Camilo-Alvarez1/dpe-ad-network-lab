@@ -28,7 +28,7 @@ Desert Peak Engineering's lab uses **Hyper-V on Windows Server 2025 (evaluation)
 
 ## Consequences
 
-- **Positive:** Veeam backs up every VM at the host level; the whole host can be built and checked with PowerShell; the same switch names work on the interim host ([ADR-004](adr-004-interim-host.md)).
+- **Positive:** Veeam can back up any VM at the host level (the design protects DC01, FS01 and ADM01); the whole host can be built and checked with PowerShell; the same switch names work on the interim host ([ADR-004](adr-004-interim-host.md)).
 - **Negative / trade-offs:** the evaluation license expires after 180 days, so the lab is a project build, not a permanent one. Experience on ESXi, which the MSP's clients use, is not gained here; ESXi could be a future rock.
 - **Follow-up:** confirm virtualization support and drivers in SV1; install the host in S1.
 

@@ -1,6 +1,6 @@
 # Company Brief: Desert Peak Engineering
 
-> **Session:** P3 · **Date:** Dec 12, 2026 · **Status:** Complete
+> **Session:** P3 · **Date:** Dec 12, 2026 (corrected Dec 24) · **Status:** Complete
 
 !!! note "Fictional client"
     Desert Peak Engineering, its staff and its data are fictional. The company exists to give the lab real business requirements to design against, the same way an MSP scopes a new client.
@@ -44,7 +44,7 @@ flowchart TB
 | Admin | 6 | 1 Managing Partner (Leadership), 1 Office Manager (on-site IT contact), 1 HR Generalist, 1 Receptionist, 1 Marketing Coordinator, 1 Project Coordinator |
 | Accounting | 4 | 1 Controller, 2 AP/AR Specialists, 1 Payroll and Billing Clerk |
 
-Leadership sits inside its home department. A cross-department **Leadership** group gives the Managing Partner and Principal Engineer the access their role needs without a fourth department. Staff names are fictional and are generated in the user CSV (D3).
+Leadership sits inside its home department. A cross-department **Leadership** group holds the Managing Partner and Principal Engineer without a fourth department. It has no permissions yet; the Managing Partner's access to Accounting files comes from a separate partners group ([AD Design](../03-identity/ad-design.md)). Staff names are fictional and are generated in the user CSV (D3).
 
 ## Current state
 
@@ -66,10 +66,10 @@ The firm is growing past 20 staff, and its larger clients are starting to ask ho
 | ID | Requirement | How the lab meets it | Session |
 | --- | --- | --- | --- |
 | R-01 | Every user signs in with their own account, managed in one place | Active Directory on DPE-DC01, users built from scripts | S5, S8 |
-| R-02 | Departing staff lose all access with one action | Disable the AD account; no local accounts in use | S8 |
-| R-03 | Each department has a network drive that maps automatically | Department shares on DPE-FS01, drives mapped by Group Policy | W1, S10 |
+| R-02 | Departing staff lose all access with one action | Disable the AD account. Staff have no local accounts; the only one on each PC is the administrator account managed by LAPS (R-10) | S8 |
+| R-03 | Each department has a network drive that maps automatically | Department folders on DPE-FS01, drives mapped by Group Policy | W1, S10 |
 | R-04 | A Projects drive every employee can read; only Engineering can change it | Projects share with AGDLP read and modify groups | W1 |
-| R-05 | Accounting files are visible only to Accounting and the Managing Partner | NTFS permissions plus access-based enumeration on the Accounting share | W1 |
+| R-05 | Accounting files are visible only to Accounting and the Managing Partner | NTFS permissions on the Accounting folder, hidden from everyone else by access-based enumeration on the `Departments` share | W1 |
 | R-06 | Staff can restore their own deleted or overwritten files from earlier in the day | Shadow copies on DPE-FS01 | W1 |
 | R-07 | Servers, PCs, phones and printers are separated, and guests get internet only | VLANs 10, 20, 30, 40 and 99 behind DPE-FW01 with least-privilege rules | D1, S3, S4 |
 | R-08 | The plotter, copier and VoIP desk phones work on their own network | VLAN 40 PRINT/VOIP, PoE+ ports on DPE-SW01 | D2 |
@@ -77,7 +77,7 @@ The firm is growing past 20 staff, and its larger clients are starting to ask ho
 | R-10 | Every PC has a unique, rotating local admin password | Windows LAPS | S10 |
 | R-11 | Password and lockout rules apply to every account | Domain password and lockout policy by GPO | S10 |
 | R-12 | File server and logins are back within **4 hours** of a failure (RTO 4 h) | Veeam restores, timed in the restore test | W2, W3 |
-| R-13 | No more than **24 hours** of files are ever lost (RPO 24 h) | Nightly Veeam jobs to DPE-NAS01, copy job to DPE-USB01 | W2 |
+| R-13 | No more than **24 hours** of files are ever lost (RPO 24 h) | Nightly Veeam jobs to DPE-NAS01, copy job to DPE-USB01 (see the lab limit under [Constraints](#constraints-and-assumptions)) | W2 |
 | R-14 | One backup copy is offline and away from the server | DPE-USB01, unplugged and stored separately between copy jobs | W2 |
 | R-15 | The Office Manager can reset passwords and unlock accounts, nothing more | Help Desk delegation on the user OUs | S8 |
 | R-16 | Everything is documented so any technician can support it | This docs site: design, ADRs, runbooks, as-built | All |
@@ -92,9 +92,9 @@ The delivery is accepted when every item below is proven on this site.
 | A guest device reaches the internet and nothing else | Firewall matrix tests from VLAN 99 | R-07 |
 | No user VLAN can reach the lab host, the admin VLAN or the home network | Firewall matrix tests | R-07, R-09 |
 | A deleted folder, a single file and a whole VM are restored inside 4 hours | Timed restore test runbook | R-06, R-12, R-13 |
-| Backups ran within the last 24 hours, with a copy on the offline drive | Veeam job history | R-13, R-14 |
+| Backups ran within 24 hours of the last time the lab was powered on, with a copy on the offline drive | Veeam job history | R-13, R-14 |
 | LAPS passwords rotate and only admins can read them | LAPS retrieval from DPE-ADM01 | R-10 |
-| dcdiag is clean and DNS resolves from every VLAN | dcdiag and nslookup output | R-01 |
+| dcdiag is clean and DNS on DPE-DC01 resolves from every VLAN except guest, which is blocked on purpose | dcdiag and nslookup output | R-01 |
 | Three break/fix scenarios are written up as runbooks | Runbooks section | R-16 |
 
 ## Scope
@@ -103,10 +103,10 @@ The delivery is accepted when every item below is proven on this site.
 | --- | --- |
 | One office network: switch, firewall, five VLANs | Second office or site-to-site VPN |
 | Active Directory, DNS, DHCP on one domain controller | Second domain controller (stretch goal) |
-| Three domain-joined Windows 11 workstations representing staff PCs | Rolling out all 25 physical PCs |
+| Three domain-joined Windows 11 workstations: two staff PCs and one admin workstation | Rolling out all 25 physical PCs |
 | Department and Projects file shares | Microsoft 365 tenant, email and Teams setup |
 | Veeam backups to a NAS VM plus an offline USB copy | Cloud or offsite backup copy |
-| Group Policy baseline and Windows LAPS | Formal CIS benchmark hardening (stretch) |
+| Group Policy baseline and Windows LAPS | Formal CIS benchmark hardening |
 | Wired connections for PCs, phones and printers | Office Wi-Fi for staff, printing and guests (stretch goal: [ADR-005](adr/adr-005-wifi-by-vlan.md)) |
 | Office-based staff | Remote access VPN for staff (stretch goal: WireGuard) |
 | Documentation, validation and runbooks | 802.1X network access control (stretch) |
@@ -115,8 +115,9 @@ The delivery is accepted when every item below is proven on this site.
 
 - **One host:** every server runs as a VM on a single decommissioned server (DPE-HV01). Production would use at least two hosts.
 - **Backup repository on the same host:** DPE-NAS01 shares hardware with what it protects. Production would use separate NAS hardware and an offsite or cloud copy. This risk is accepted and documented in the backup design.
+- **Backups run only when the lab is on:** the client design is a backup every night (R-13). The lab server is powered on for work sessions only, so its backups run on those days. Production would leave the server on and meet the 24-hour target every day.
 - **Evaluation licensing:** Windows Server 2025 (180 days) and Windows 11 Enterprise (90 days) evaluations cover the delivery period.
-- **Budget:** free software throughout; hardware spend tracked in the [Bill of Materials](../00-project/bill-of-materials.md).
+- **Budget:** free software throughout; the hardware is listed in the [Bill of Materials](../00-project/bill-of-materials.md), and costs are kept in a private tracker.
 - **Deadline:** delivered by Monday, Feb 1, 2027.
 
 ## References

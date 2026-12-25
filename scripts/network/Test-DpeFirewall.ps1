@@ -2,7 +2,7 @@
 .SYNOPSIS
     Runs the DPE firewall matrix tests from a temporary test VM on each VLAN.
 .DESCRIPTION
-    Moves DPE-TEST01 between VLANs 30, 99, 40 and 20, gives it a test address (.250),
+    Moves DPE-TEST01 between VLANs 30, 99, 40, 20 and 10, gives it a test address (.250),
     and checks one allowed or blocked flow per line. It talks to the VM through
     PowerShell Direct, so the tests never depend on the network being tested.
     Run in Terminal (Admin) on the Hyper-V host. Used in S4, MG1 and S11.
@@ -76,10 +76,11 @@ $tests = @(
     ,@('FW-14',     99, 'tcp', '192.168.0.1',       $homePort,    $false, 'GUEST to home LAN blocked')
     ,@('FW-15b',    40, 'tcp', '10.10.20.20',       445,          $false, 'PRINT SMB to FS01 blocked (not the copier)')
     ,@('EXTRA-40a', 40, 'tcp', '1.1.1.1',           443,          $true,  'PRINT HTTPS out')
-    ,@('EXTRA-40b', 40, 'tcp', '192.168.0.1',       $homePort,    $false, 'PRINT to home LAN blocked')
+    ,@('FW-18c',    40, 'tcp', '192.168.0.1',       $homePort,    $false, 'PRINT to home LAN blocked')
     ,@('FW-16b',    20, 'tcp', '10.10.10.10',       445,          $false, 'SERVERS to HV01 blocked (not BKP01)')
     ,@('EXTRA-20a', 20, 'tcp', '1.1.1.1',           443,          $true,  'SERVERS to web')
-    ,@('EXTRA-20b', 20, 'tcp', '192.168.0.1',       $homePort,    $false, 'SERVERS to home LAN blocked')
+    ,@('FW-18b',    20, 'tcp', '192.168.0.1',       $homePort,    $false, 'SERVERS to home LAN blocked')
+    ,@('FW-18a',    10, 'tcp', '192.168.0.1',       $homePort,    $false, 'MGMT to home LAN blocked')
 )
 
 $session = New-PSSession -VMName $VMName -Credential $Credential

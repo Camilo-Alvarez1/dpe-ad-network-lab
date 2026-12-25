@@ -1,6 +1,6 @@
 # Network Topology
 
-> **Session:** D1 · **Date:** Dec 12, 2026 (updated Dec 19: switch label, port 1–2 cabling, interim host; updated Dec 23: Wi-Fi design) · **Status:** Complete (design; built in D2, S1–S3)
+> **Session:** D1 · **Date:** Dec 12, 2026 (updated Dec 19: switch label, port 1–2 cabling, interim host; updated Dec 23: Wi-Fi design; updated Dec 24: legend) · **Status:** Complete (design; built in D2, S1–S3)
 
 ## Summary
 
@@ -21,10 +21,10 @@ Related ADR: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-design
 | WAN | Home LAN, untrusted | Terracotta |
 | Wi-Fi | Wireless link, in its VLAN color | Dotted line |
 
-Dashed shapes are planned, future, stretch or interim devices. Select a diagram to open it full size in a new tab.
+Solid shapes are part of the final design, whether or not they are built yet; the [Inventory](../00-project/inventory.md) shows what is built today. Dashed shapes are future, stretch or interim devices, and equipment that is only plugged in when needed. Select a diagram to open it full size in a new tab.
 
 !!! note "Interim host"
-    These diagrams show the final design on DPE-HV01. Until MG1, the lab VMs run on Desktop-76 instead: its Ethernet moves to trunk port 8, it hosts `vSwitch-LAB`, and DPE-FW01's WAN uses the Hyper-V Default Switch. See [ADR-004](adr/adr-004-interim-host.md). The interim layout gets its own diagram in MG1.
+    These diagrams show the final design on DPE-HV01. Until MG1, the lab VMs run on Desktop-76 instead: its Ethernet moves to trunk port 8, it hosts `vSwitch-LAB`, and DPE-FW01's WAN uses the Hyper-V Default Switch. See [ADR-004](adr/adr-004-interim-host.md). The interim layout is drawn on [Virtual Switching](../02-network/virtual-switching.md).
 
 !!! note "Wi-Fi is designed, not built"
     DPE-AP01, DPE-PRN01 and the three Wi-Fi networks are a stretch goal, outside the rock. The diagrams show them dashed. Until they are set up, switch port 2 stays an access port on VLAN 40, as built in D2.
@@ -58,9 +58,9 @@ Dashed shapes are planned, future, stretch or interim devices. Select a diagram 
 
 ## Configuration
 
-1. Built both diagrams in draw.io desktop (32.8.0) from the approved IP plan.
+1. Built both diagrams in draw.io desktop (32.8.0) from the approved IP plan. The screenshot is from Dec 12, before the interim host and the Wi-Fi design were added; the diagrams above are current.
 
-    ![Logical network diagram in draw.io](../assets/img/d1-logical-network-drawio.png)
+    ![Logical network diagram in draw.io on Dec 12, 2026](../assets/img/d1-logical-network-drawio.png)
 
 2. Exported each with **File → Export as → SVG**, zoom 100%, border 10, *Include a copy of my diagram* on, transparent background off, into `docs/assets/diagrams/`.
 

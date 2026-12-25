@@ -1,6 +1,6 @@
 # Firewall Rules (DPE-FW01)
 
-> **Session:** S4 · **Date:** Dec 23, 2026 (early, on the interim host) · **Status:** Complete (tests that need DC01, FS01, ADM01 and BKP01 run when those servers exist)
+> **Session:** S4 · **Date:** Dec 23, 2026 (early, on the interim host; planned change added Dec 24) · **Status:** Complete (tests that need DC01, FS01, ADM01 and BKP01 run when those servers exist)
 
 ## Summary
 
@@ -149,7 +149,7 @@ The script first confirmed that the home router answers Desktop-76 on port 443. 
 | FW-15 (block half) | PRINTVOIP | `10.10.20.20:445` from a device that isn't the copier | Blocked | ✅ Blocked |
 | FW-16 (block half) | SERVERS | `10.10.10.10:445` from a server that isn't BKP01 | Blocked | ✅ Blocked |
 | FW-17 | OPNsense Live View | Repeat FW-06 and look for the log entry | Block logged on USERS | ✅ Logged as USERS-06 |
-| Extra | PRINTVOIP, SERVERS | Internet on 443, then the home router | Connects, then blocked | ✅ As expected on both |
+| Extra (home router half is now part of FW-18) | PRINTVOIP, SERVERS | Internet on 443, then the home router | Connects, then blocked | ✅ As expected on both |
 
 ![Live View: USERS-06 and SERVERS-04 blocking DPE-TEST01 on its way to 10.10.10.10 port 445](../assets/img/s4-test-fw-17.png)
 
@@ -182,6 +182,11 @@ Hit counts show which rule handled the traffic:
 | FW-15, DNS half | DPE-DC01 (S5 and S6) |
 | FW-16, allowed half | DPE-BKP01 (W2) |
 | FW-11 repeated from the admin workstation | DPE-ADM01 (S9) |
+| FW-18, MGMT half (home network blocked from VLAN 10) | Next run of the test script (MG1) |
+
+### Planned change
+
+Rule `MGMT-01b` allows SSH from MGMT, but SSH is switched off on the firewall and the [design](firewall-matrix.md) no longer includes it. The rule will be deleted, which leaves 41 rules. Until then, this page, the rule file and the published configuration show the 42 rules that are on the firewall.
 
 ## Troubleshooting / lessons learned
 

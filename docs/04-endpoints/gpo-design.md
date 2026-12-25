@@ -1,6 +1,6 @@
 # Group Policy Design
 
-> **Session:** D4 · **Date:** Dec 19, 2026 · **Status:** Complete (design; built and validated in S10)
+> **Session:** D4 · **Date:** Dec 19, 2026 (drive paths updated Dec 24) · **Status:** Complete (design; built and validated in S10)
 
 ## Summary
 
@@ -178,17 +178,17 @@ flowchart TB
 
 === "DPE-USR-DriveMaps"
 
-    User Configuration › Preferences › Windows Settings › Drive Maps. Action **Update**, Reconnect on, label shown below. Share names come from W1.
+    User Configuration › Preferences › Windows Settings › Drive Maps. Action **Update**, Reconnect on, label shown below. The two shares, `Departments` and `Projects`, are designed on [AD Design](../03-identity/ad-design.md#file-shares) and built in W1.
 
     | Drive | Path | Label | Item-level targeting |
     | --- | --- | --- | --- |
     | `P:` | `\\DPE-FS01\Projects` | Projects | `GG-Engineering` OR `GG-Admin` OR `GG-Accounting` |
-    | `S:` | `\\DPE-FS01\Engineering` | Engineering | `GG-Engineering` |
-    | `S:` | `\\DPE-FS01\Admin` | Admin | `GG-Admin` |
-    | `S:` | `\\DPE-FS01\Accounting` | Accounting | `GG-Accounting` |
-    | `K:` | `\\DPE-FS01\Accounting` | Accounting | `GG-Partners` |
+    | `S:` | `\\DPE-FS01\Departments\Engineering` | Engineering | `GG-Engineering` |
+    | `S:` | `\\DPE-FS01\Departments\Admin` | Admin | `GG-Admin` |
+    | `S:` | `\\DPE-FS01\Departments\Accounting` | Accounting | `GG-Accounting` |
+    | `K:` | `\\DPE-FS01\Departments\Accounting` | Accounting | `GG-Partners` |
 
-    Every staff member sees `P:` (Projects) and `S:` (their department share). The Managing Partner, who sits in Admin, also gets Accounting as `K:`. The drive only maps the path: what a user can open is still decided by the AGDLP permissions on DPE-FS01, and access-based enumeration hides what they can't.
+    Every staff member sees `P:` (Projects) and `S:` (their department folder). The Managing Partner, who sits in Admin, also gets Accounting as `K:`. The drive only maps the path: what a user can open is still decided by the AGDLP permissions on DPE-FS01, and access-based enumeration hides the folders they can't open.
 
 ## Validation (S10)
 

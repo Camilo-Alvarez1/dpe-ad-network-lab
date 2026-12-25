@@ -1,6 +1,6 @@
 # Capture and Publish Workflow
 
-> **Session:** P2 · **Date:** Dec 11, 2026 · **Status:** Complete
+> **Session:** P2 · **Date:** Dec 11, 2026 (checks extended Dec 24) · **Status:** Complete
 
 ## Summary
 
@@ -86,7 +86,7 @@ The script refuses a file that is outside a `redacted` folder, has the wrong nam
 
 ### 4. Nightly publish
 
-`scripts/publish.ps1` stages only `docs/`, `overrides/`, `scripts/`, `mkdocs.yml`, `README.md`, `requirements.txt` and `.github/`, runs its safety checks, then commits and pushes. A failed check unstages everything, commits nothing and writes the reason to `C:\Lab\logs\publish-yyyy-MM.log`.
+`scripts/publish.ps1` stages only `docs/`, `overrides/`, `scripts/`, `mkdocs.yml`, `README.md`, `requirements.txt`, `.github/` and `.gitignore`, runs its safety checks, then commits and pushes. A failed check unstages everything, commits nothing and writes the reason to `C:\Lab\logs\publish-yyyy-MM.log`.
 
 | Check | Blocks |
 | --- | --- |
@@ -94,7 +94,25 @@ The script refuses a file that is outside a `redacted` folder, has the wrong nam
 | Raw names | Date-stamp, `IMG_`, `PXL_`, `DSC` and `Screenshot` file names |
 | Image names | Anything in `docs/assets/img` not named `<session>-<topic>.png/.jpg` |
 | Size | Files over 5 MB |
-| Secret patterns | Private key blocks, GitHub and AWS tokens, API key and password assignments, MAC addresses |
+| Secret patterns | Private keys, password hashes, unscrubbed config secrets, GitHub and AWS tokens, API key and password assignments, MAC addresses |
+| Config exports | Any switch or firewall export not named `*.scrubbed.*` |
+| Site check | Pages that contradict each other (below) |
+
+`scripts/check-site.ps1` runs before every publish and stops it if two pages disagree. Each fact has one source, and every page that repeats it must match.
+
+| Fact | Source |
+| --- | --- |
+| Which sessions are done, and how many | [Session Key](sessions.md) |
+| What is on each switch port, today and planned | [IP Plan](../01-design/ip-plan.md), checked against the exported switch config |
+| Device addresses | [IP Plan](../01-design/ip-plan.md) |
+| Firewall rules and aliases | The import files in `scripts/opnsense/` |
+| Tests | [Test Plan](../05-operations/test-plan.md) |
+
+It also finds work described as still to come in a session that is already done, broken links and missing images. It can't judge whether a sentence is true, so each page still gets a read-through.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Lab\repo\scripts\check-site.ps1
+```
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File C:\Lab\repo\scripts\publish.ps1 -DryRun

@@ -1,6 +1,6 @@
 # Active Directory Design
 
-> **Session:** D3 · **Date:** Dec 19, 2026 (diagrams redrawn Dec 20) · **Status:** Complete
+> **Session:** D3 · **Date:** Dec 19, 2026 (diagrams redrawn Dec 20; file share layout and admin account step updated Dec 24) · **Status:** Complete
 
 ## Summary
 
@@ -18,7 +18,7 @@ Related ADR: [ADR-003: Active Directory domain name](../01-design/adr/adr-003-ad
 | Username format | `first.last`, lowercase; letters, digits, dots and hyphens only; 20 characters max | Readable and matches email; `Liam O'Connor` becomes `liam.oconnor` |
 | OU root | One `DPE` OU at the domain root | The default `Users` and `Computers` containers cannot take GPOs; one root keeps GPO links and delegation in one place |
 | User OUs | One per department: Engineering, Admin, Accounting | OUs follow departments; access comes from groups |
-| Leadership | Stays in its home department OU (Managing Partner in Admin, Principal Engineer in Engineering) | `GG-Leadership` grants cross-department access, so no fourth user OU |
+| Leadership | Stays in its home department OU (Managing Partner in Admin, Principal Engineer in Engineering) | `GG-Leadership` groups them across departments without a fourth user OU. It has no permissions yet |
 | Group model | AGDLP: Accounts → Global role groups (`GG-`) → Domain Local resource groups (`DL-`) → Permissions | Permissions are set once on `DL-` groups; staff changes only touch `GG-` membership |
 | Managing Partner and Accounting | `GG-Partners` nested into `DL-FS-Accounting-RW` | Keeps AGDLP clean: no user is ever added directly to a `DL-` group |
 | Admin accounts | Separate `adm-<username>` accounts in `DPE\Admin Accounts` | Daily accounts never hold admin rights (R-09) |
@@ -70,7 +70,7 @@ The Office Manager's password-reset rights on the `Users` OU come through `DL-AD
 
 ### Groups and access (AGDLP)
 
-Read left to right: accounts, the global role groups they belong to (`GG-`), the domain local groups those role groups are nested in (`DL-`), and the share permission each domain local group holds. Users never get permissions directly.
+Read left to right: accounts, the global role groups they belong to (`GG-`), the domain local groups those role groups are nested in (`DL-`), and the folder permission each domain local group holds. Users never get permissions directly.
 
 <div class="dpe-legend-diagram" markdown>
 
@@ -146,6 +146,17 @@ flowchart LR
 
 </div>
 
+### File shares
+
+DPE-FS01 has two shares. Access-based enumeration (ABE) hides folders inside a share, not the share itself, so the department folders sit together under one share.
+
+| Share | Folders | Who sees what |
+| --- | --- | --- |
+| `\\DPE-FS01\Departments` | `Engineering`, `Admin`, `Accounting` | Each user sees only the folders their groups can open |
+| `\\DPE-FS01\Projects` | Project folders | Everyone can read; only Engineering can change |
+
+Staff can list the top of `Departments`, but have no rights there beyond that. The `DL-` groups carry Modify on each department folder. Built in W1.
+
 `GG-Leadership` has no file permissions yet. It exists for leadership-only Group Policy or shares later, without creating a fourth user OU.
 
 ## Configuration
@@ -157,7 +168,7 @@ Nothing is applied to a domain controller in D3. The scripts below are written a
 | File | Purpose |
 | --- | --- |
 | `scripts/data/dpe-users.csv` | 25 fictional staff: EmployeeID, FirstName, LastName, Username, Department, Title, Manager, ExtraGroups |
-| `scripts/data/dpe-groups.csv` | 12 groups: Name, Scope, OU, Description, MemberOf (the AGDLP nesting) |
+| `scripts/data/dpe-groups.csv` | 12 groups (S8 adds `GG-AdminAccounts` before the run): Name, Scope, OU, Description, MemberOf (the AGDLP nesting) |
 | `scripts/ad/01-New-DpeOUs.ps1` | Creates the 15 OUs (protected from accidental deletion) and adds the `desertpeakeng.com` UPN suffix |
 | `scripts/ad/02-New-DpeGroups.ps1` | Creates the groups, then nests each `GG-` group into its `DL-` groups |
 | `scripts/ad/03-New-DpeUsers.ps1` | Creates the users in their department OU, adds `GG-<Department>` plus extras, then sets managers |
@@ -190,6 +201,14 @@ Every script supports `-WhatIf`, stops on the first error, and skips objects tha
     .\03-New-DpeUsers.ps1                # prompts for the initial password
     .\04-Set-DpeHelpDeskDelegation.ps1
     ```
+
+=== "Admin account (S8)"
+
+    The scripts create staff accounts only. S8 also creates what the admin tests need (AD-05, GP-04, GP-06):
+
+    1. Add `GG-AdminAccounts` to `dpe-groups.csv` before running the scripts. The [admin password policy](../04-endpoints/gpo-design.md#settings) applies to it.
+    2. Create the admin account `adm-camilo.alvarez` in `DPE\Admin Accounts`, with its password typed at a prompt and kept in Bitwarden.
+    3. Add it to `GG-AdminAccounts` and `Domain Admins`.
 
 === "What each step checks first"
 

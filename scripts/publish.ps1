@@ -10,13 +10,16 @@
       1. Only files already inside the repo can be published. Raw captures live in
          C:\Lab\screenshots and C:\Lab\photos, which are outside the repo.
       2. Only these repo paths are staged: docs/, overrides/, scripts/, mkdocs.yml, README.md,
-         requirements.txt, .github/. Anything else is left alone and listed in the log.
+         requirements.txt, .github/, .gitignore. Anything else is left alone and listed in the log.
       3. Images in docs/assets/img must be named <session>-<topic>.png or .jpg, the name
          approve-screenshot.ps1 enforces. Raw-looking names (date stamps, IMG_, PXL_,
          Screenshot) anywhere in the commit stop the run.
       4. Text files are scanned for secret patterns (private keys, tokens, password
-         assignments, MAC addresses). .gitignore still blocks exports, ISOs and key files.
-      5. Commits use the repo's GitHub noreply identity only, passed on every commit,
+         assignments, password hashes, config file secrets, MAC addresses). Config exports
+         must be named *.scrubbed.*. .gitignore also blocks exports, ISOs and key files.
+      5. check-site.ps1 compares the pages with each other (session count, switch ports,
+         addresses, firewall rules, tests, links). A contradiction stops the run.
+      6. Commits use the repo's GitHub noreply identity only, passed on every commit,
          so the personal global Git email can never be used.
     If any check fails, nothing is committed, files are unstaged (never deleted),
     the reason is written to the log, and the script exits with code 1.
@@ -50,11 +53,11 @@ $ErrorActionPreference = 'Stop'
 $GitName      = 'Camilo Alvarez'
 $GitEmail     = '180371907+Camilo-Alvarez1@users.noreply.github.com'   # GitHub noreply, never a real address
 $Branch       = 'main'
-$AllowedPaths = @('docs', 'overrides', 'scripts', 'mkdocs.yml', 'README.md', 'requirements.txt', '.github')
+$AllowedPaths = @('docs', 'overrides', 'scripts', 'mkdocs.yml', 'README.md', 'requirements.txt', '.github', '.gitignore')
 $MaxFileBytes = 5MB
 
-# Approved image names: <session>-<topic>.png|jpg, sessions P0-P3, D1-D4, SV1-SV3, S1-S12, W1-W3, B1
-$ImageNamePattern = '^(p[0-3]|d[1-4]|sv[1-3]|s([1-9]|1[0-2])|w[1-3]|b1)-[a-z0-9]+(-[a-z0-9]+)*\.(png|jpg)$'
+# Approved image names: <session>-<topic>.png|jpg, sessions P0-P3, D1-D4, SV1-SV3, S1-S12, W1-W3, MG1, B1
+$ImageNamePattern = '^(p[0-3]|d[1-4]|sv[1-3]|s([1-9]|1[0-2])|w[1-3]|mg1|b1)-[a-z0-9]+(-[a-z0-9]+)*\.(png|jpg)$'
 
 # Names that mean "raw capture, not reviewed": ShareX date stamps, phone and Windows defaults
 $RawNamePattern = '(^|/)(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}|IMG_|PXL_|DSC|Screenshot|chrome_)[^/]*$'
@@ -66,8 +69,14 @@ $SecretPatterns = [ordered]@{
     'an AWS access key'       = '\bAKIA[0-9A-Z]{16}\b'
     'an API key or token'     = '(api[_-]?key|api[_-]?token|secret)\s*[:=]\s*[''"]?[A-Za-z0-9_\-]{16,}'
     'a password assignment'   = '(password|passwd|pwd)\s*[:=]\s*[''"]?[^\s''"|]{6,}'
+    'a password hash'         = '\$(2[abxy]|5|6|y)\$[A-Za-z0-9./$=,]{20,}'
+    'an unscrubbed config secret' = '<(password|prv|authorizedkeys|apikeys|secret|privatekey|psk|otp_seed)>(?!REDACTED)[^<\s][^<]*<'
+    'an encoded private key'  = 'LS0tLS1CRUdJTi(BQUklWQVRF|BSU0EgUFJJ|BFQyBQUklW|BFTkNSWVBU)'
     'a MAC address'           = '\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b'
 }
+# Config exports may only be published as scrubbed copies
+$RawConfigPattern = '(?i)(config.*\.xml|\.cfg|\.conf)$'
+
 $TextExtensions = '\.(md|yml|yaml|ps1|psm1|psd1|csv|txt|json|xml|svg|html|css|js|ini|cfg|conf)$'
 
 # ---------- Helpers ----------
@@ -142,7 +151,10 @@ try {
         if ($f -like 'docs/assets/img/*' -and $leaf -ne '.gitkeep' -and $leaf -notmatch $ImageNamePattern) {
             $problems.Add("$f : image names must be <session>-<topic>.png or .jpg (lowercase, hyphens).")
         }
-        if ((Get-Item -LiteralPath $full).Length -gt $MaxFileBytes) {
+        if ($leaf -match $RawConfigPattern -and $leaf -notlike '*.scrubbed.*') {
+            $problems.Add("$f : raw config export. Only a copy named *.scrubbed.* can be published.")
+        }
+        if ((Get-Item -LiteralPath $full -Force).Length -gt $MaxFileBytes) {
             $problems.Add("$f : larger than 5 MB.")
         }
         if ($leaf -match $TextExtensions) {
@@ -152,6 +164,15 @@ try {
             }
         }
     }
+
+    # 7. The pages must agree with each other
+    $checkScript = Join-Path $RepoRoot 'scripts\check-site.ps1'
+    $checkOut = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $checkScript -RepoRoot $RepoRoot)
+    if ($LASTEXITCODE -ne 0) {
+        if ($checkOut.Count -eq 0) { $problems.Add('check-site.ps1 did not finish. Run it by hand to see why.') }
+        foreach ($line in $checkOut) { $problems.Add($line) }
+    }
+    else { Write-Log ($checkOut -join ' ') }
 
     if ($problems.Count -gt 0) {
         Invoke-Git reset --quiet | Out-Null      # unstage only; files on disk are untouched
@@ -168,7 +189,7 @@ try {
         exit 0
     }
 
-    # 7. Commit with the noreply identity, then push
+    # 8. Commit with the noreply identity, then push
     $message = 'Auto-publish {0:yyyy-MM-dd HH:mm}: {1} file(s)' -f (Get-Date), $staged.Count
     Invoke-Git -c "user.name=$GitName" -c "user.email=$GitEmail" commit --quiet -m $message | Out-Null
     Invoke-Git push --quiet origin $Branch | Out-Null

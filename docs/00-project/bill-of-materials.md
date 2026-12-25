@@ -1,16 +1,16 @@
 # Bill of Materials and Project Accounts
 
-> **Session:** P0 · **Date:** Dec 9–10, 2026 (access point added Dec 23) · **Status:** Complete
+> **Session:** P0 · **Date:** Dec 9–10, 2026 (access point added Dec 23; corrected Dec 24) · **Status:** Complete
 
 ## Summary
 
-P0 puts everything in place that the build depends on before the server arrives: lab hardware on order, the lab domain registered, a separate identity for every project account, and verified installer images for each operating system. The DPE lab never touches a personal mailbox or a work system, and every installer can be traced back to its publisher by its SHA-256 hash.
+P0 puts everything in place that the build depends on before the server arrives: lab hardware on order, the lab domain registered, a separate identity for every project account, and verified installer images for each operating system. The DPE lab never touches a work system. Every account uses a dedicated project mailbox except GitHub, whose existing sign-in email stays private. Every installer can be traced back to its publisher by its SHA-256 hash.
 
 ## Design decisions
 
 | Decision | Choice | Why |
 | --- | --- | --- |
-| Project identity | A dedicated Outlook.com mailbox for every lab account | Keeps personal accounts out of a public portfolio project. Any account can be handed over or closed without touching personal mail |
+| Project identity | A dedicated Outlook.com mailbox for every new lab account; GitHub is the one exception (below) | Keeps personal accounts out of a public portfolio project. Any account can be handed over or closed without touching personal mail |
 | Secrets | Bitwarden (free plan), folder `Rock 1 - DPE Lab`, two-step login with an authenticator app | Zero-knowledge, independently audited, free. Secrets never go in the repo, in chat or in a text file |
 | Domain | `desertpeakeng.com` at Cloudflare Registrar; AD domain will be `ad.desertpeakeng.com` | At-cost pricing, WHOIS redaction by default. An AD domain under an owned public domain can never collide with someone else's DNS |
 | Lab switch | TP-Link Omada SG2008P (DPE-SW01; listed as TL-SG2008P when ordered) | 802.1Q VLANs, web and CLI management, fanless. The PoE+ model adds four powered ports for a future access point or phone (VLAN 40) |
@@ -19,7 +19,7 @@ P0 puts everything in place that the build depends on before the server arrives:
 | NAS image | TrueNAS Community Edition 25.10.8 "Goldeye" | Latest stable point release. TrueNAS 26 was still in beta, and a backup repository should not run beta software |
 | Windows images | Windows Server 2025 evaluation (build 26100) and Windows 11 Enterprise evaluation 26H2 (build 26300) | Free; the 180-day and 90-day evaluation periods start at install and cover the project |
 | GitHub | The existing portfolio account, with the email kept private and commits through the GitHub noreply address | GitHub paused new sign-ups from Outlook.com addresses in late 2026. Using the existing portfolio keeps this work next to earlier work |
-| Local file layout | Everything under `C:\Lab` on the admin PC: `iso\{windows,opnsense,truenas}`, `installers`, `screenshots`, `notes`, `exports`, `records`, `repo` | One predictable place for evidence, images and the repo clone |
+| Local file layout | Everything under `C:\Lab` on the admin PC: `iso\{windows,opnsense,truenas}`, `installers`, `firmware`, `screenshots`, `photos`, `notes`, `exports`, `records`, `logs`, `vms`, `vm-exports`, `repo` | One predictable place for evidence, images and the repo clone |
 
 ## Hardware
 
@@ -28,7 +28,7 @@ DPE-HV01 is a decommissioned server; its full spec table is recorded in session 
 | Item | Model | Qty | Used for | Session |
 | --- | --- | --- | --- | --- |
 | Managed switch (DPE-SW01) | TP-Link Omada SG2008P, 8x 1 GbE, 4 PoE+ (62 W) | 1 | VLAN trunk to the host, access ports for physical devices | D2 |
-| Patch cables | Cable Matters Cat6, 3 ft | 5 | Host to switch, switch to home router and laptop | D2, S2 |
+| Patch cables | Cable Matters Cat6, 3 ft | 5 | Host, BMC and test laptop to the switch. The run from DPE-HV01 NIC 2 to the home router needs a longer cable, sorted before MG1 | D2, S2, SV1 |
 | Portable USB drive (DPE-USB01) | WD Elements 2 TB (WDBU6Y0020BBK) | 1 | Veeam copy job target, stored offline | W2, W3 |
 | Compressed gas duster | Dust-Off 10 oz | 2 | Server cleaning | SV2 |
 | Foam swabs | AAwipes swab kit | 100 | Server cleaning | SV2 |
@@ -36,7 +36,7 @@ DPE-HV01 is a decommissioned server; its full spec table is recorded in session 
 | Thermal paste | Arctic MX-4, 4 g | 1 | CPU repaste, if needed | SV2 |
 | Anti-static wrist strap | Arctic Eagle | 1 | ESD protection while working inside the server | SV2 |
 | 99% isopropyl alcohol, soft brushes | Already on hand | – | Server cleaning | SV2 |
-| USB flash drive, 32 GB | Already on hand | 1 | Windows Server 2025 installer for the host | S1 |
+| USB flash drive, 32 GB | Bought for the lab | 1 | Windows Server 2025 installer for the host | S1 |
 | Access point (DPE-AP01) | TP-Link Omada EAP225 | 1 | Wi-Fi for VLANs 30, 40 and 99 ([ADR-005](../01-design/adr/adr-005-wifi-by-vlan.md)) | Stretch goal |
 | Printer (DPE-PRN01) | HP, Wi-Fi only, already on hand | 1 | Printing from USERS to VLAN 40 | Stretch goal |
 
@@ -63,7 +63,7 @@ Session codes: **D** = design, **SV** = server prep, **S** = build, **W** = stor
 
 | Service | Purpose | Sign-in identity | Protection |
 | --- | --- | --- | --- |
-| Outlook.com | Project mailbox for every lab account | Dedicated project address | Password in Bitwarden |
+| Outlook.com | Project mailbox for every lab account except GitHub | Dedicated project address | Password in Bitwarden |
 | Bitwarden | Password vault, folder `Rock 1 - DPE Lab` | Project mailbox | Master passphrase (memorized), authenticator-app two-step login, recovery code kept offline |
 | Cloudflare | Registrar and DNS for `desertpeakeng.com` | Project mailbox | Authenticator-app 2FA, backup codes in Bitwarden |
 | Veeam | Download Backup & Replication Community Edition (free, up to 10 workloads) | Project mailbox | Authenticator-app 2FA, password in Bitwarden |

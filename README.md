@@ -9,11 +9,11 @@
 
 **Live docs:** https://camilo-alvarez1.github.io/dpe-ad-network-lab/
 
-A decommissioned server rebuilt as a Hyper-V host, running a complete network and Active Directory environment for **Desert Peak Engineering**, a fictional 25-person engineering firm. Designed, built, documented and validated the way an MSP would deliver it to a client.
+A decommissioned work server is being rebuilt as a Hyper-V host for a complete network and Active Directory environment for **Desert Peak Engineering**, a fictional 25-person engineering firm. It is designed, built, documented and validated the way an MSP would deliver it to a client. The first VMs run on an interim host until the server arrives; the live docs show current progress.
 
-> All company names, users, domains and IP ranges here are fictional. No real client data, passwords, keys or serial numbers are ever committed.
+> Desert Peak Engineering, its staff and its data are fictional. The domain `desertpeakeng.com` is real and was registered for this project, and every IP range shown is private. No real client data, passwords, keys or serial numbers are ever committed.
 
-## Scope
+## Planned scope
 
 | Area | Components |
 | --- | --- |

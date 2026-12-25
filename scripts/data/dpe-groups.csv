@@ -5,9 +5,9 @@ GG-Accounting,Global,Role,All Accounting staff (role group),DL-FS-Accounting-RW;
 GG-Leadership,Global,Role,Managing Partner and Principal Engineer (cross-department role group),
 GG-Partners,Global,Role,Firm partners; grants the Managing Partner access to Accounting files,DL-FS-Accounting-RW
 GG-HelpDesk,Global,Role,On-site IT contact (Office Manager); password reset and unlock only,DL-AD-UserPasswordReset
-DL-FS-Engineering-RW,DomainLocal,Resource,Modify on the Engineering share (DPE-FS01),
-DL-FS-Admin-RW,DomainLocal,Resource,Modify on the Admin share (DPE-FS01),
-DL-FS-Accounting-RW,DomainLocal,Resource,Modify on the Accounting share (DPE-FS01); hidden from others by ABE,
+DL-FS-Engineering-RW,DomainLocal,Resource,Modify on the Engineering folder in Departments (DPE-FS01),
+DL-FS-Admin-RW,DomainLocal,Resource,Modify on the Admin folder in Departments (DPE-FS01),
+DL-FS-Accounting-RW,DomainLocal,Resource,Modify on the Accounting folder in Departments (DPE-FS01); hidden from others by ABE,
 DL-FS-Projects-RW,DomainLocal,Resource,Modify on the Projects share (DPE-FS01),
 DL-FS-Projects-RO,DomainLocal,Resource,Read on the Projects share (DPE-FS01),
 DL-AD-UserPasswordReset,DomainLocal,Resource,Reset passwords and unlock accounts in the DPE Users OU,

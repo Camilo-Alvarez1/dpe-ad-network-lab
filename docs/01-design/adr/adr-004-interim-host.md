@@ -29,7 +29,7 @@ Desert Peak Engineering's lab VMs are built first on **Desktop-76** as an interi
 | Firewall WAN | Hyper-V Default Switch (NAT through Desktop-76's Wi-Fi) | `vSwitch-WAN` on NIC 2, cabled to the home router |
 | VMs built here | FW01, DC01, WS01, WS02, ADM01 (S2–S9) | All VMs; FS01, NAS01 and BKP01 are built only on HV01 |
 
-Why a cold move: Windows 11 Hyper-V does not support Live Migration, and moving a shut-down domain controller avoids any chance of two copies running at once (USN rollback). The same switch names on both hosts mean imported VMs reconnect without edits.
+Why a cold move: Windows 11 Hyper-V does not support Live Migration, and moving a shut-down domain controller avoids any chance of two copies running at once (USN rollback). The same `vSwitch-LAB` name on both hosts means imported VMs reconnect on their own; only DPE-FW01's WAN has to be remapped.
 
 Desktop-76 keeps its own name and address as a documented exception to the naming and addressing rules: see the [IP Plan](../ip-plan.md#named-exception-desktop-76).
 

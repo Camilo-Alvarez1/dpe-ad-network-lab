@@ -1,10 +1,10 @@
 # Physical Switch (DPE-SW01)
 
-> **Session:** D2 · **Date:** Dec 13, 2026 · **Status:** Complete
+> **Session:** D2 · **Date:** Dec 13, 2026 (clock and SSH screenshots retaken Dec 20; port map updated Dec 24) · **Status:** Complete
 
 ## Summary
 
-DPE-SW01 is the managed switch that joins physical devices to Desert Peak Engineering's VLANs. One trunk port carries all five VLANs, tagged, to the Hyper-V host. Access ports put a phone, printer, user laptop, guest device, admin PC and the server's BMC each on its own VLAN. The switch is managed only from VLAN 10 over HTTPS and SSH. It does no routing: every packet between VLANs goes through the DPE-FW01 firewall.
+DPE-SW01 is the managed switch that joins physical devices to Desert Peak Engineering's VLANs. One trunk port carries all five VLANs, tagged, to the Hyper-V host. Access ports put a phone, a user laptop, a guest device, the admin PC and the server's BMC each on the right VLAN. The switch is managed only from VLAN 10 over HTTPS and SSH. It does no routing: every packet between VLANs goes through the DPE-FW01 firewall.
 
 Related ADR: [ADR-002: VLAN and IP addressing design](../01-design/adr/adr-002-vlan-ip-design.md) · Port plan: [IP Plan](../01-design/ip-plan.md) · Wiring: [Network Topology](../01-design/topology.md)
 
@@ -30,7 +30,7 @@ Related ADR: [ADR-002: VLAN and IP addressing design](../01-design/adr/adr-002-v
 
 ![DPE-SW01 on its shelf in the home office with power and the admin PC's Ethernet connected](../assets/img/d2-photo-installed.jpg)
 
-The remaining cables (trunk to the Hyper-V host on port 8, BMC on port 6) go in during S2 and SV1.
+The trunk cable on port 8 went in during S2. The BMC cable on port 6 goes in during SV1.
 
 ## Design decisions
 
@@ -42,24 +42,41 @@ The remaining cables (trunk to the Hyper-V host on port 8, BMC on port 6) go in 
 | Trunk (port 8) | Tagged 10, 20, 30, 40, 99; not a member of VLAN 1 | Hyper-V tags every VM adapter. An untagged frame arriving on the trunk has no VLAN to land in and is dropped. |
 | Management protocols | HTTPS + SSH v2; HTTP and Telnet off | HTTP and Telnet send credentials in clear text. |
 | Factory reset | Skipped | New unit: the "Set Administrator" screen only appears at factory defaults, which proves the starting state. |
-| Time | Synced from the admin PC's clock for now | The switch booted in 2006. NTP from DPE-FW01 comes in S3. |
+| Time | Synced from the admin PC's clock for now | The switch booted in 2006. Network time comes from DPE-DC01 after S5, because the [firewall rules](firewall-matrix.md) let VLAN 10 get time only from there. |
 
 ## Port map
 
-| Port | VLAN | Mode | PoE | Description on the switch | Connects to |
+The table shows the switch as it is configured today. Planned changes are listed below it.
+
+| Port | VLAN | Mode | PoE | Description on the switch | Connected today |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 40 PRINT/VOIP | Access, PVID 40 | Yes | `V40 PRINT-VOIP access (PoE)` | IP phone |
-| 2 | 40 PRINT/VOIP | Access, PVID 40 | Yes | `V40 PRINT-VOIP access (PoE)` | Plotter / copier |
-| 3 | 30 USERS | Access, PVID 30 | Yes | `V30 USERS access (PoE)` | Test laptop / spare PC |
-| 4 | 99 GUEST | Access, PVID 99 | Yes | `V99 GUEST access (PoE)` | Guest device |
-| 5 | 10 MGMT | Access, PVID 10 | No | `V10 MGMT admin PC` | Admin PC (Desktop-76) |
-| 6 | 10 MGMT | Access, PVID 10 | No | `V10 MGMT HV01 BMC` | DPE-HV01 BMC |
-| 7 | (1) | **Shut down** | No | `UNUSED - shut down` | Nothing |
-| 8 | 10, 20, 30, 40, 99 | Trunk, all tagged | No | `TRUNK to DPE-HV01 NIC1 (10,20,30,40,99)` | DPE-HV01 NIC 1 (Desktop-76 as the interim host from S2 until MG1; trunk tested in [S2](virtual-switching.md#validation)) |
+| 1 | 40 PRINT/VOIP | Access, PVID 40 | Yes | `V40 PRINT-VOIP access (PoE)` | Nothing |
+| 2 | 40 PRINT/VOIP | Access, PVID 40 | Yes | `V40 PRINT-VOIP access (PoE)` | Nothing |
+| 3 | 30 USERS | Access, PVID 30 | Yes | `V30 USERS access (PoE)` | Nothing |
+| 4 | 99 GUEST | Access, PVID 99 | Yes | `V99 GUEST access (PoE)` | Nothing |
+| 5 | 10 MGMT | Access, PVID 10 | No | `V10 MGMT admin PC` | Nothing |
+| 6 | 10 MGMT | Access, PVID 10 | No | `V10 MGMT HV01 BMC` | Nothing |
+| 7 | 1 (default) | **Shut down** | No | `UNUSED - shut down` | Nothing |
+| 8 | 10, 20, 30, 40, 99 | Trunk, all tagged | No | `TRUNK to DPE-HV01 NIC1 (10,20,30,40,99)` | Desktop-76 (interim host) |
+
+The port 8 trunk was tested in [S2](virtual-switching.md#validation). Its description already names DPE-HV01, which takes the port in MG1.
+
+### Planned changes
+
+| Port | Planned | When |
+| --- | --- | --- |
+| 1 | Desk phone | Future |
+| 2 | Trunk to DPE-AP01: VLAN 10 untagged (PVID 10), VLANs 30, 40 and 99 tagged ([ADR-005](../01-design/adr/adr-005-wifi-by-vlan.md)) | Stretch goal, after S7 |
+| 3 | Test laptop or DPE-PC01 | S7 tests; DPE-PC01 is a stretch goal |
+| 4 | Guest test device | S7 tests |
+| 5 | Desktop-76 as the admin PC | MG1 |
+| 6 | DPE-HV01 BMC | SV1 |
+| 7 | Untagged member of a parking VLAN (999, no IP interface, not on the trunk), still shut down until a plotter or copier exists | S11 |
+| 8 | DPE-HV01 NIC 1 | MG1 |
 
 ## Configuration
 
-All steps were done in the web UI from the admin PC on port 5. The CLI equivalents come from the exported running config.
+All steps were done in D2, in the web UI, from the admin PC (then on port 5). The CLI equivalents come from the exported running config.
 
 ### 1. First connection without touching the home network
 
@@ -181,7 +198,7 @@ SSH v2 on (v1 off) with AES-CTR ciphers and SHA-2 MACs. HTTPS on. HTTP and Telne
 
 ### 9. Clock and config backup
 
-The clock was set from the admin PC (NTP comes in S3). The running config was exported to a private folder, and a scrubbed copy is published: [dpe-sw01-config-2026-12-13.scrubbed.cfg](configs/dpe-sw01-config-2026-12-13.scrubbed.cfg). The only secret in the export was the admin password hash, now replaced with `<REDACTED>`.
+The clock was set from the admin PC (see [Open items](#open-items) for network time). The running config was exported to a private folder, and a scrubbed copy is published: [dpe-sw01-config-2026-12-13.scrubbed.cfg](configs/dpe-sw01-config-2026-12-13.scrubbed.cfg). The only secret in the export was the admin password hash, now replaced with `<REDACTED>`.
 
 ![System Time after Apply: synchronized with the admin PC's clock, showing Dec 20, 2026](../assets/img/d2-system-time-synced.png)
 
@@ -203,24 +220,23 @@ The clock was set from the admin PC (NTP comes in S3). The running config was ex
 
 ![Telnet port 23 closed](../assets/img/d2-telnet-closed.png)
 
-Trunk tagging and end-to-end VLAN reachability are tested in S2–S3, once DPE-HV01 and DPE-FW01 are on port 8.
+The trunk was tested in S2 for VLAN 10, with Desktop-76 on port 8: see [Virtual Switching](virtual-switching.md#validation). The other VLANs are an [open item](#open-items).
 
 ## Troubleshooting / lessons learned
 
 - **Factory IP = home gateway.** The fallback 192.168.0.1 matches the home router. Keep the switch off the home network and reach it over a direct cable with Wi-Fi off, then move it to the lab range right away.
 - **Firmware didn't take after "Upgrade".** On this dual-image switch the new image lands in the backup slot unless the reboot box is ticked. Boot Config shows both versions.
 - **Moving management VLANs** needs an overlap-free path: a transit address on the old interface, the new interface proven from a second port, then the flip.
-- **The default VLAN can't be emptied** while a port belongs to no other VLAN. A shut-down port in VLAN 1 is the accepted state. A parking VLAN (for example 999, no IP) would remove it entirely; that decision is listed under Open items.
+- **The default VLAN can't be emptied** while a port belongs to no other VLAN. A shut-down port in VLAN 1 is the accepted state. A parking VLAN removes it entirely, and that is the [planned change](#planned-changes) for port 7.
 - **`show` commands fail as "Bad command"** in user mode. Run `enable` first.
 - **Port 80 still answers** with HTTP disabled, but only with a redirect page. Checking with `curl` proved no login is served over HTTP.
 
 ## Open items
 
-| Item | Decided in |
+| Item | Closes in |
 | --- | --- |
-| Move port 7 to a parking VLAN (for example 999, no IP interface) so VLAN 1 holds no ports at all, or keep it shut down in VLAN 1 | S11 (hardening review) |
-| NTP from DPE-FW01 instead of the PC clock | S3 |
-| Trunk tagging and end-to-end VLAN reachability | S2–S3 |
+| Network time from DPE-DC01 (`10.10.20.10`) instead of the PC clock | After S5 |
+| VLANs 30, 40 and 99 proven over the real cable, with a laptop on ports 3, 1 and 4 | S7 |
 
 ## References
 

@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-An Architecture Decision Record (ADR) captures one significant design decision: the context, the options weighed, the choice and its trade-offs. ADRs are numbered in the order they are written and never deleted; a changed decision gets a new ADR that supersedes the old one.
+An Architecture Decision Record (ADR) captures one significant design decision: the context, the options weighed, the choice and its trade-offs. Numbers are assigned when a decision is first planned, so the dates can be out of order (ADR-001 was reserved for the hypervisor and written after ADR-002). ADRs are never deleted; a changed decision gets a new ADR that supersedes the old one.
 
 | ADR | Decision | Status | Session |
 | --- | --- | --- | --- |

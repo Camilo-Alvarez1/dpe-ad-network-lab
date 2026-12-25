@@ -4,7 +4,7 @@
 
 ## Summary
 
-DPE-FW01 is Desert Peak Engineering's firewall and router. It runs OPNsense in a Hyper-V VM and is the default gateway (`10.10.x.1`) for all five VLANs: management, servers, users, print/VoIP and guest. Every packet that moves between VLANs, or out to the internet, passes through it, which is what makes the traffic rules in S4 enforceable.
+DPE-FW01 is Desert Peak Engineering's firewall and router. It runs OPNsense in a Hyper-V VM and is the default gateway (`10.10.x.1`) for all five VLANs: management, servers, users, print/VoIP and guest. Every packet that moves between VLANs, or out to the internet, passes through it, which is what makes the [firewall rules](firewall-rules.md) enforceable.
 
 Until MG1 it runs on **Desktop-76**, the interim Hyper-V host, with its WAN on the Hyper-V Default Switch ([ADR-004](../01-design/adr/adr-004-interim-host.md)). After MG1 the WAN moves to `vSwitch-WAN` on DPE-HV01's second NIC, cabled to the home router.
 
@@ -18,15 +18,15 @@ Related: [ADR-002: VLAN and IP design](../01-design/adr/adr-002-vlan-ip-design.m
 | Install media check | SHA-256 of the downloaded image against the published checksum file before booting it | A firewall built from a tampered or corrupted image can't be trusted. |
 | File system | **ZFS** (single-disk stripe, pool `zroot`) | OPNsense's default; handles sudden power-offs better than UFS, and the host is shut down after sessions. |
 | Interface layout | `hn0` = WAN; `hn1` = trunk parent with five VLAN interfaces (`hn1_vlan10` … `hn1_vlan99`); `hn1` itself unassigned | Matches the Hyper-V design: WAN adapter untagged, `LAN-TRUNK` carries tagged VLANs 10, 20, 30, 40, 99 ([Virtual Switching](virtual-switching.md)). |
-| Interface names | MGMT, SERVERS, USERS, PRINTVOIP, GUEST | Names match the [IP Plan](../01-design/ip-plan.md), so rules in S4 read in plain words instead of `opt1`–`opt4`. |
+| Interface names | MGMT, SERVERS, USERS, PRINTVOIP, GUEST | Names match the [IP Plan](../01-design/ip-plan.md), so the rules read in plain words instead of `opt1`–`opt4`. |
 | Gateway addresses | `10.10.<VLAN>.1/24` on every VLAN | The `.1` gateway convention from ADR-002. |
-| DHCP on the firewall | **Off** on every interface | DPE-DC01 hands out addresses in S7; OPNsense only relays requests to it. One DHCP authority, managed in AD. |
+| DHCP on the firewall | **Off** on every interface for now | From S7, DPE-DC01 serves VLANs 10, 30 and 40 and the firewall relays their requests to it. The firewall serves GUEST itself, so guests never reach the domain controller ([ADR-002](../01-design/adr/adr-002-vlan-ip-design.md)). |
 | WAN addressing | DHCP | Interim: the Default Switch's NAT gives `172.18.x.x`. After MG1: the home router gives a `192.168.0.x` address. No change needed on the firewall. |
 | Block RFC1918 on WAN | **Off** (bogons stay blocked) | Both upstream networks (Default Switch now, home LAN after MG1) are private ranges. Blocking them would cut the WAN off. |
 | DNS | Unbound resolver on, WAN-provided DNS servers allowed, DNSSEC off for now | Gives the firewall working name resolution today. DPE-DC01 becomes the DNS server for clients in S5/S6; DNSSEC is revisited with the DNS design in S6. |
 | Identity | Hostname `DPE-FW01`, domain `ad.desertpeakeng.com`, time zone America/Los_Angeles | Naming standard and [ADR-003](../01-design/adr/adr-003-ad-domain-name.md). FQDN `DPE-FW01.ad.desertpeakeng.com`. |
-| Time | NTP with the default `0–3.opnsense.pool.ntp.org` servers | Firewall logs need correct timestamps. DPE-DC01 can use the firewall or the pool as its source later. |
-| Admin access | Web GUI over HTTPS only, reached from MGMT (VLAN 10). Root password in Bitwarden. | Interfaces added after the wizard start with no pass rules, so only MGMT reaches the GUI. A named admin account replaces daily use of root in S4. |
+| Time | NTP with the default `0–3.opnsense.pool.ntp.org` servers | Firewall logs need correct timestamps. DPE-DC01 will use the firewall as its time source; the rules allow no other. |
+| Admin access | Web GUI over HTTPS only, reached from MGMT (VLAN 10). Root password in Bitwarden. | Interfaces added after the wizard start with no pass rules, so only MGMT reaches the GUI. Since S4, a named admin account is used day to day and `root` is kept for emergencies. |
 | Config backup | Full XML kept privately; a scrubbed copy is published | The full file holds the root password hash and the GUI's private key. The scrubbed copy shows the whole configuration with secrets replaced by `REDACTED`. |
 
 !!! note "Rules were added in S4"
@@ -45,7 +45,7 @@ Related: [ADR-002: VLAN and IP design](../01-design/adr/adr-002-vlan-ip-design.m
 
 ## Configuration
 
-Steps 1 to 4 ran in PowerShell on Desktop-76; steps 5 and 6 at the VM console; steps 7 to 11 in the OPNsense web GUI.
+Steps 1 to 4 ran in PowerShell on Desktop-76; steps 5 and 6 at the VM console; steps 7 to 12 in the OPNsense web GUI, plus the PowerShell scrub in step 12.
 
 1. Verified the OPNsense image against the published checksum before using it.
 
@@ -160,7 +160,7 @@ Steps 1 to 4 ran in PowerShell on Desktop-76; steps 5 and 6 at the VM console; s
 | NTP status | An active peer | ✅ 99.28.14.242, stratum 1, offset +1.3 ms |
 | Scrubbed backup | No password hash, private key or MAC left | ✅ 2 fields `REDACTED`, pattern search empty |
 
-VLAN 10 is proven end to end (host → switch trunk → firewall). VLANs 20, 30, 40 and 99 are up on the firewall but have no clients yet; each gets its end-to-end test when its first VM arrives (DPE-DC01 on VLAN 20 in S5, workstations on VLAN 30 in S9) and in the S4 matrix tests.
+VLAN 10 is proven end to end (host → switch trunk → firewall). VLANs 20, 30, 40 and 99 were tested in S4 from DPE-TEST01, a VM on the same virtual switch ([Firewall Rules](firewall-rules.md#validation)). Their first test over the real cable is an [open item](virtual-switching.md#open-items).
 
 ## Troubleshooting / lessons learned
 

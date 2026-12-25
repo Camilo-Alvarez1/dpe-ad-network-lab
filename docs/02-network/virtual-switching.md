@@ -1,12 +1,12 @@
 # Virtual Switching
 
-> **Session:** S2 · **Date:** Dec 20, 2026 (early; planned Jan 6) · **Status:** Complete (on the interim host)
+> **Session:** S2 · **Date:** Dec 20, 2026 (early; planned Jan 6; open item added Dec 24) · **Status:** Complete (on the interim host)
 
 ## Summary
 
 Hyper-V virtual switching connects Desert Peak Engineering's virtual machines to the physical network. One external switch, `vSwitch-LAB`, rides the host's Ethernet port into the trunk on DPE-SW01 port 8. Each VM adapter gets a VLAN ID, so a server, a workstation and a guest device stay separated even though they share one cable. The firewall's LAN adapter is the only one in trunk mode: it receives all five VLANs and routes between them.
 
-Until MG1 this runs on **Desktop-76**, the interim Hyper-V host ([ADR-004](../01-design/adr/adr-004-interim-host.md)). DPE-HV01 uses the same switch names, so imported VMs reconnect without edits.
+Until MG1 this runs on **Desktop-76**, the interim Hyper-V host ([ADR-004](../01-design/adr/adr-004-interim-host.md)). DPE-HV01 uses the same `vSwitch-LAB` name, so imported VMs reconnect on their own. One adapter needs an edit in MG1: DPE-FW01's WAN moves from the Default Switch to `vSwitch-WAN`.
 
 Related: [ADR-002: VLAN and IP design](../01-design/adr/adr-002-vlan-ip-design.md) · [IP Plan](../01-design/ip-plan.md) · [Physical Switch](physical-switch.md) · [Firewall Traffic Matrix](firewall-matrix.md)
 
@@ -21,17 +21,18 @@ Related: [ADR-002: VLAN and IP design](../01-design/adr/adr-002-vlan-ip-design.m
 | VLAN tagging | VLAN ID set on each VM adapter (access mode) | The VM's OS needs no VLAN configuration, and a VM can't jump to another VLAN by changing its own settings. |
 | Firewall LAN | DPE-FW01 `LAN-TRUNK` in **trunk mode**, allowed 10, 20, 30, 40, 99, native VLAN 0 | The firewall is the router for every VLAN, so it needs all of them. Native 0 means no untagged VLAN: only the five lab VLANs pass. |
 | Firewall WAN (interim) | Hyper-V **Default Switch** (NAT through Desktop-76's Wi-Fi) | Free, no second NIC needed, and the home network isn't touched. Moves to `vSwitch-WAN` on DPE-HV01 NIC 2 in MG1 ([ADR-004](../01-design/adr/adr-004-interim-host.md)). |
-| Switch names | `vSwitch-LAB` (and later `vSwitch-WAN`) on both hosts | Export/import keeps each adapter's switch name. Matching names mean zero edits after MG1. |
+| Switch names | `vSwitch-LAB` (and later `vSwitch-WAN`) on both hosts | Export/import keeps each adapter's switch name. Matching names mean every `vSwitch-LAB` adapter reconnects after MG1. Only DPE-FW01's WAN has to be remapped, because the interim host uses the Default Switch for it. |
 | VM storage | `C:\Lab\vms` (config) and `C:\Lab\vms\vhds` (disks) | Keeps every lab VM in one known folder instead of the hidden `C:\ProgramData` default. MG1 exports go to `C:\Lab\vm-exports`. |
 | FW01 VM settings | Gen 2, Secure Boot off, 2 vCPU, **static** 4 GB, automatic checkpoints off | OPNsense (FreeBSD) doesn't boot with the Microsoft Secure Boot template and doesn't support dynamic memory well. A firewall should never be rolled back by a checkpoint nobody chose. |
 
 ### VLAN assignment per adapter
 
-| Adapter | Switch | Mode | VLAN(s) | Built |
+| Adapter | Switch | Mode | VLAN(s) | Session |
 | --- | --- | --- | --- | --- |
 | Desktop-76 host (`vEthernet (vSwitch-LAB)`) | vSwitch-LAB | Access | 10 | S2 |
 | DPE-FW01 `LAN-TRUNK` | vSwitch-LAB | Trunk | 10, 20, 30, 40, 99 | S2 (OS in S3) |
 | DPE-FW01 `WAN` | Default Switch (interim) | Untagged | None | S2 |
+| DPE-TEST01 (temporary test VM) | vSwitch-LAB | Access | 10, 20, 30, 40 or 99, set by the test script | S4 |
 | DPE-DC01 | vSwitch-LAB | Access | 20 | S5 |
 | DPE-ADM01 | vSwitch-LAB | Access | 10 | S9 |
 | DPE-WS01, DPE-WS02 | vSwitch-LAB | Access | 30 | S9 |
@@ -39,7 +40,7 @@ Related: [ADR-002: VLAN and IP design](../01-design/adr/adr-002-vlan-ip-design.m
 
 ## Configuration
 
-All commands ran in PowerShell on Desktop-76. Steps 5 and 6 need an elevated window.
+All commands ran in PowerShell on Desktop-76. Steps 4 and 5 ran in an elevated window.
 
 1. Recorded the starting state: one Ethernet adapter (Realtek 2.5GbE) at `10.10.10.49` on switch port 5, only the built-in Default Switch, no VMs.
 
@@ -113,10 +114,16 @@ All commands ran in PowerShell on Desktop-76. Steps 5 and 6 need an elevated win
 
 ![DPE-SW01 over SSH: port 8 up, tagged in VLANs 10 to 99, and one MAC learned on VLAN 10 through Gi1/0/8 (MAC blurred)](../assets/img/s2-sw01-trunk-port8.png)
 
-This closes the trunk test that D2 left open: a Hyper-V host on port 8 sends tagged VLAN 10 frames and the switch accepts them. The other four VLANs get their end-to-end test in S3, once DPE-FW01 has an interface on each.
+This closes the trunk test that D2 left open: a Hyper-V host on port 8 sends tagged VLAN 10 frames and the switch accepts them. S4 then tested VLANs 20, 30, 40 and 99 through DPE-FW01, but the test VM sat on the same virtual switch as the firewall, so that traffic never used the cable.
 
 !!! note "Port 8's description"
     Port 8 still reads `TRUNK to DPE-HV01 NIC1 (10,20,30,40,99)`. That's where it ends up after MG1, so the switch config doesn't change twice. Until then, Desktop-76 is the device on port 8, and port 5 is empty.
+
+## Open items
+
+| Item | Closes in |
+| --- | --- |
+| VLANs 30, 40 and 99 proven over the real cable, with a laptop on switch ports 3, 1 and 4. VLAN 20 has no access port, so only VMs use it. | S7 |
 
 ## Troubleshooting / lessons learned
 

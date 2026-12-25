@@ -17,7 +17,7 @@ bitwarden_export*
 
 # --- Raw config exports: commit only scrubbed copies named *.scrubbed.* ---
 exports/
-config-*.xml
+*config*.xml
 *.cfg
 *.conf
 !*.scrubbed.*

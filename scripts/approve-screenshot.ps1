@@ -8,7 +8,7 @@
       raw capture  -> C:\Lab\screenshots (ShareX) or C:\Lab\photos (iPhone import)
       redact/crop  -> save as <session>-<topic>.png|jpg in ...\redacted\
       approve      -> this script copies it to C:\Lab\repo\docs\assets\img
-      publish      -> publish.ps1 commits it at 10:30 PM
+      publish      -> publish.ps1 commits it at 10:00 PM
 
     What the script enforces:
       - The source must be in C:\Lab\screenshots\redacted or C:\Lab\photos\redacted.
@@ -42,7 +42,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
-$ImageNamePattern = '^(p[0-3]|d[1-4]|sv[1-3]|s([1-9]|1[0-2])|w[1-3]|b1)-[a-z0-9]+(-[a-z0-9]+)*\.(png|jpg)$'
+$ImageNamePattern = '^(p[0-3]|d[1-4]|sv[1-3]|s([1-9]|1[0-2])|w[1-3]|mg1|b1)-[a-z0-9]+(-[a-z0-9]+)*\.(png|jpg)$'
 $ImgDir = Join-Path $RepoRoot 'docs\assets\img'
 
 # 1. Source must exist and sit in a redacted folder
@@ -98,4 +98,4 @@ try {
 }
 finally { $img.Dispose() }
 
-Write-Host "Approved: $Name -> docs/assets/img (metadata removed). It publishes at the next 10:30 PM run."
+Write-Host "Approved: $Name -> docs/assets/img (metadata removed). It publishes at the next 10:00 PM run."

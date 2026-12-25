@@ -1,6 +1,6 @@
 # Session Key
 
-Each work session has a code. Pages, journal entries, tables and image names use these codes (for example `p2-task-scheduler.png`).
+Each work session has a code. Pages, journal entries, tables and image names use these codes (for example `p2-task-scheduler-fixed.png`).
 
 | Prefix | Phase | When |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | S5 | Build DPE-DC01 | Planned |
 | S6 | DNS | Planned |
 | S7 | DHCP | Planned |
-| S8 | Build AD structure | Planned |
+| S8 | Build AD structure from the scripts, plus the `adm-` admin account and `GG-AdminAccounts` | Planned |
 | S9 | Workstation VMs | Planned |
 | W1 | File server and network drives | Planned |
 | W2 | NAS and Veeam backups | Planned |
@@ -45,14 +45,14 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | S12 | As-built and demo | Planned |
 | B1 | Buffer | Only if needed |
 
-Each session's page is linked here once it is written. That makes 28 sessions: P0–P3, D1–D4, SV1–SV3, S1–S12, MG1, W1–W3 and the B1 buffer.
+Each session's page is linked here once it is written. That makes 27 planned sessions (P0–P3, D1–D4, SV1–SV3, S1–S12, MG1 and W1–W3) plus the B1 buffer, which is used only if needed and isn't counted.
 
 !!! note "Stretch goal: Wi-Fi by VLAN"
-    Setting up the access point and printer ([ADR-005](../01-design/adr/adr-005-wifi-by-vlan.md)) happens after S7 if time allows. It is not one of the 28 sessions and no milestone depends on it.
+    Setting up the access point and printer ([ADR-005](../01-design/adr/adr-005-wifi-by-vlan.md)) happens after S7 if time allows. It is not one of the planned sessions and no milestone depends on it.
 
 ## Weekly milestones
 
-The rock is checked every Monday as **On Track** or **Off Track** against the previous week's milestone. Off Track gets fixed the same night with IDS (Identify the real issue, Discuss options, Solve with one action, an owner and a date).
+The rock is checked at the first session of each week as **On Track** or **Off Track** against the previous week's milestone. Off Track gets fixed the same night with IDS (Identify the real issue, Discuss options, Solve with one action, an owner and a date).
 
 | # | Week | Sessions | On Track if |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ The rock is checked every Monday as **On Track** or **Off Track** against the pr
 | M2 | Dec 21–27 | D2, D3 | Switch configured with a scrubbed config backup; AD design, scripts and AD diagram published; written OK from work to wipe the server |
 | M3 | Dec 28–Jan 3 | D4, SV1–SV3 | Test plan, firewall matrix and GPO design published; server inventoried, cleaned, wiped and RAID configured (S2 and S3 done on the interim host if the server isn't installed yet) |
 | M4 | Jan 4–10 | S1, MG1 | DPE-HV01 runs Hyper-V; firewall gateways on all five VLANs; VMs moved from the interim host and re-tested; migration runbook published |
-| M5 | Jan 11–17 | S4, S5, S6 | Firewall rules match the matrix and pass every test whose servers exist; DC01 promoted, `dcdiag` clean; DNS works from every VLAN |
-| M6 | Jan 18–24 | S7, S8, S9, W1, W2 | DHCP on every client VLAN; AD built from scripts; workstations joined; department shares; Veeam backups and USB copy succeed; the remaining firewall tests (FW-03, FW-10, FW-16) pass |
+| M5 | Jan 11–17 | S4, S5, S6 | Firewall rules match the matrix and pass every test whose servers exist; DC01 promoted, `dcdiag` clean; DNS works from every VLAN except guest, which is blocked from DPE-DC01 on purpose |
+| M6 | Jan 18–24 | S7, S8, S9, W1, W2 | DHCP on every client VLAN (guest from DPE-FW01); AD built from scripts; workstations joined; department shares; Veeam backups and USB copy succeed; the remaining firewall tests (FW-03, FW-10, FW-16) pass |
 | M7 | Jan 25–31 | S10, S11, W3, S12 (B1 buffer) | GPOs and LAPS validated; validation checklist and break/fix runbooks done; restores timed; as-built, v1.0 and video done |
 

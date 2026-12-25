@@ -1,6 +1,6 @@
 # IP Plan
 
-> **Session:** D1 · **Date:** Dec 12, 2026 (updated Dec 19 for the interim host and Dec 23 for the Wi-Fi design) · **Status:** Complete (design; built in D2, S2–S7)
+> **Session:** D1 · **Date:** Dec 12, 2026 (updated Dec 19 for the interim host, Dec 23 for the Wi-Fi design and Dec 24 for the port plan) · **Status:** Complete (design; built in D2, S2–S7)
 
 ## Summary
 
@@ -31,7 +31,7 @@ Related ADRs: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-desig
 | 99 | GUEST | 10.10.99.0/24 | 10.10.99.1 | DPE-FW01 | Visitor devices, internet only |
 
 !!! note "VLAN 1"
-    VLAN 1 (the switch default) carries no traffic. Unused switch ports are shut down, and the trunk carries only tagged VLANs 10, 20, 30, 40 and 99 (configured in D2).
+    VLAN 1 (the switch default) carries no traffic. Its only member is port 7, which is shut down. Ports 1 to 6 are enabled in their own VLANs, even while nothing is plugged in, and the trunk carries only tagged VLANs 10, 20, 30, 40 and 99 (configured in D2).
 
 ## Address layout (every subnet)
 
@@ -42,7 +42,7 @@ Related ADRs: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-desig
 | .10 – .49 | Static servers and infrastructure | DPE-DC01 10.10.20.10 |
 | .50 – .99 | DHCP reservations (fixed devices) | DPE-ADM01 10.10.10.50 |
 | .100 – .199 | DHCP pool | DPE-WS01 |
-| .200 – .254 | Spare (future growth, test devices) | None |
+| .200 – .254 | Spare (future growth, test devices) | DPE-TEST01 10.10.30.250 |
 
 ## Address assignments
 
@@ -65,7 +65,8 @@ Related ADRs: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-desig
 | Plotter | 40 | 10.10.40.50 | Reservation | Future physical device; address held |
 | Copier | 40 | 10.10.40.51 | Reservation | Future physical device; address held |
 | DPE-PRN01 | 40 | 10.10.40.52 | Reservation | HP printer, Wi-Fi only (stretch goal) |
-| DPE-FW01 WAN | Home LAN | DHCP from home router | Dynamic | 192.168.0.0/24; address recorded in S3 |
+| DPE-TEST01 | 10, 20, 30, 40 or 99 | 10.10.x.250 | Static | Temporary test VM; its VLAN is set by the test script (S4) |
+| DPE-FW01 WAN | Home LAN after MG1 | DHCP from home router | Dynamic | Until MG1 it gets a 172.18.x.x address from the Hyper-V Default Switch on Desktop-76 |
 
 ## Named exception: Desktop-76
 
@@ -103,22 +104,29 @@ Wi-Fi devices need the DHCP scopes, so this is built after S7.
 
 ## Switch port plan (DPE-SW01, TP-Link Omada SG2008P, configured in D2)
 
-| Port | PoE+ | Mode | VLAN | Connected to |
+| Port | PoE+ | Mode | VLAN | Connected today |
 | --- | --- | --- | --- | --- |
-| 1 | Yes | Access | 40 | Desk phone (future) |
-| 2 | Yes | Access | 40 | Nothing yet; planned for DPE-AP01 (see the table below) |
-| 3 | Yes | Access | 30 | Test laptop or DPE-PC01 (stretch) |
-| 4 | Yes | Access | 99 | Guest test device |
-| 5 | No | Access | 10 | Admin PC, Desktop-76 (management access) |
-| 6 | No | Access | 10 | DPE-HV01 BMC |
-| 7 | No | Shut down | None | Set aside for a plotter or copier (future) |
-| 8 | No | Trunk (tagged) | 10, 20, 30, 40, 99 | DPE-HV01 NIC 1 (lab vSwitch); Desktop-76 until MG1 |
+| 1 | Yes | Access | 40 | Nothing |
+| 2 | Yes | Access | 40 | Nothing |
+| 3 | Yes | Access | 30 | Nothing |
+| 4 | Yes | Access | 99 | Nothing |
+| 5 | No | Access | 10 | Nothing |
+| 6 | No | Access | 10 | Nothing |
+| 7 | No | Shut down | 1 | Nothing |
+| 8 | No | Trunk (tagged) | 10, 20, 30, 40, 99 | Desktop-76 (interim host) |
 
-Planned change when DPE-AP01 is set up:
+What each port is for:
 
-| Port | Today | Planned |
+| Port | Planned | When |
 | --- | --- | --- |
-| 2 | Access, VLAN 40 | Trunk to DPE-AP01: VLAN 10 untagged (PVID 10), VLANs 30, 40 and 99 tagged |
+| 1 | Desk phone | Future |
+| 2 | Trunk to DPE-AP01: VLAN 10 untagged (PVID 10), VLANs 30, 40 and 99 tagged | Stretch goal, after S7 |
+| 3 | Test laptop or DPE-PC01 | S7 tests; DPE-PC01 is a stretch goal |
+| 4 | Guest test device | S7 tests |
+| 5 | Desktop-76 as the admin PC | MG1 |
+| 6 | DPE-HV01 BMC | SV1 |
+| 7 | Untagged member of a parking VLAN (999, no IP interface, not on the trunk), still shut down until a plotter or copier exists | S11 |
+| 8 | DPE-HV01 NIC 1 | MG1 |
 
 VLAN 20 is left off port 2 because no Wi-Fi network uses it.
 
@@ -130,10 +138,10 @@ See [Network Topology](topology.md) for the physical and logical diagrams.
 
 ## Open items
 
-| Item | Decided in |
+| Item | Closes in |
 | --- | --- |
 | Which server NICs become NIC 1 (trunk) and NIC 2 (WAN) | SV1 (hardware inventory) |
-| DPE-FW01 WAN address on the home LAN | S3 |
+| DPE-FW01 WAN address on the home LAN | MG1 |
 
 Closed: how the admin PC reaches VLAN 10 for management. It stays a member of VLAN 10 (access port 5, and port 8 during the interim build) with no WAN-to-LAN firewall rule; decided in D4 on the [Firewall Traffic Matrix](../02-network/firewall-matrix.md#design-decisions).
 
