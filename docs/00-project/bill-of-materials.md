@@ -1,6 +1,6 @@
 # Bill of Materials and Project Accounts
 
-> **Session:** P0 · **Date:** Dec 9–10, 2026 (access point added Dec 23; corrected Dec 24) · **Status:** Complete
+> **Session:** P0 · **Date:** Dec 9–10, 2026 (access point added Dec 23; corrected Dec 24; display cable added Dec 25) · **Status:** Complete
 
 ## Summary
 
@@ -36,7 +36,8 @@ DPE-HV01 is a decommissioned server; its full spec table is recorded in session 
 | Thermal paste | Arctic MX-4, 4 g | 1 | CPU repaste, if needed | SV2 |
 | Anti-static wrist strap | Arctic Eagle | 1 | ESD protection while working inside the server | SV2 |
 | 99% isopropyl alcohol, soft brushes | Already on hand | – | Server cleaning | SV2 |
-| USB flash drive, 32 GB | Bought for the lab | 1 | Windows Server 2025 installer for the host | S1 |
+| USB flash drive, 32 GB | Already on hand | 1 | Windows Server 2025 installer for the host | S1 |
+| Display cable | UANTIN VGA to DisplayPort, 6 ft, 1080p, USB powered | 1 | Shows the server's BIOS and Windows installer screens. DPE-HV01 has VGA output only | SV1, S1 |
 | Access point (DPE-AP01) | TP-Link Omada EAP225 | 1 | Wi-Fi for VLANs 30, 40 and 99 ([ADR-005](../01-design/adr/adr-005-wifi-by-vlan.md)) | Stretch goal |
 | Printer (DPE-PRN01) | HP, Wi-Fi only, already on hand | 1 | Printing from USERS to VLAN 40 | Stretch goal |
 
