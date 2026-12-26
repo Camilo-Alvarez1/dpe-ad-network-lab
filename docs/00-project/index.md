@@ -60,7 +60,7 @@ Every section except server prep now has its design pages. The build pages below
 | Server prep | None yet | Server hardware inventory, cleaning, sanitization record and RAID, Hyper-V host install | SV1–SV3, S1 |
 | [Design](../01-design/index.md) | Company brief, IP plan, topology, ADR-002 to ADR-005 | ADR-001 accepted after the hardware check | SV1 |
 | [Network](../02-network/index.md) | Physical switch, firewall traffic matrix, virtual switching, firewall, firewall rules and test results | Post-move checks on DPE-HV01; Wi-Fi page if that stretch goal is built | MG1 |
-| [Identity](../03-identity/index.md) | AD design and build scripts | DC01 build, DNS, DHCP, AD structure built from the scripts | S5–S8 |
+| [Identity](../03-identity/index.md) | AD design and build scripts, DC01 build | DNS, DHCP, AD structure built from the scripts | S6–S8 |
 | [Endpoints](../04-endpoints/index.md) | Group Policy design | Workstations, file server and network drives, Group Policy and LAPS build | S9, W1, S10 |
 | [Operations](../05-operations/index.md) | Test plan | Host migration runbook, backups, restore test, validation and break/fix runbooks, as-built | MG1, W2, W3, S11, S12 |
 

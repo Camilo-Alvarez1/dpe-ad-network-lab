@@ -1,6 +1,6 @@
 # Test Plan
 
-> **Session:** D4 · **Date:** Dec 19, 2026 (stretch Wi-Fi tests added Dec 23; test order corrected and FW-18 added Dec 24) · **Status:** Complete (plan; run in S4–S11, W1–W3 and MG1)
+> **Session:** D4 · **Date:** Dec 19, 2026 (stretch Wi-Fi tests added Dec 23; test order corrected and FW-18 added Dec 24; S5 results added Dec 25) · **Status:** Complete (plan; run in S4–S11, W1–W3 and MG1)
 
 ## Summary
 
@@ -77,7 +77,7 @@ Allowed flows with no test of their own:
 | Phone calls and provisioning | PRINT 5, 6 and 7 | No phones in the lab |
 | DPE-ADM01 to a printer or phone web page | MGMT 6 | No printer or phone on the network yet |
 | Copier scanning to DPE-FS01 | PRINT 3 | No copier in the lab; FW-15 proves that other devices are blocked |
-| DPE-DC01 time from the firewall | SERVERS 1 | Checked when DPE-DC01 is built (S5) |
+| DPE-DC01 time from the firewall | SERVERS 1 | Checked in S5: DC01 syncs from `10.10.20.1` ([DC01 Build](../03-identity/dc1-build.md#validation)) |
 | DPE-DC01 DNS to the internet | SERVERS 5 | Covered by DN-02 and DN-05 |
 | Web access from MGMT | MGMT 8 | Checked when DPE-ADM01 is built (S9) |
 
@@ -85,7 +85,8 @@ Allowed flows with no test of their own:
 
 | Run | Date | Passed | Waiting |
 | --- | --- | --- | --- |
-| S4 (interim host) | Dec 23, 2026 | FW-04 (by IP), FW-05 to FW-09, FW-11 (from Desktop-76), FW-12 to FW-14, FW-17, and the block halves of FW-15 and FW-16 | FW-01, FW-02, FW-03, FW-10, the DNS half of FW-15 and the allowed half of FW-16: their servers don't exist yet. FW-18 was added later: its SERVERS and PRINT/VOIP parts passed in this run as extra checks, and the MGMT part is still to run |
+| S4 (interim host) | Dec 23, 2026 | FW-04 (by IP), FW-05 to FW-09, FW-11 (from Desktop-76), FW-12 to FW-14, FW-17, and the block halves of FW-15 and FW-16 | FW-01, FW-02, FW-03, FW-10, the DNS half of FW-15 and the allowed half of FW-16: their servers didn't exist yet. FW-18 was added later: its SERVERS and PRINT/VOIP parts passed in this run as extra checks, and the MGMT part ran in S5 |
+| S5 (interim host) | Dec 25, 2026 | FW-01, FW-02, both halves of FW-15 and all of FW-18, in a repeat of the whole script (21 of 21). FW-13 now runs against a live DC01 | FW-03, FW-10 and the allowed half of FW-16 |
 
 Details and evidence: [Firewall Rules](../02-network/firewall-rules.md#validation). The tests ran from DPE-TEST01, a temporary VM, in place of WS01 and the guest device.
 
@@ -104,6 +105,12 @@ Details and evidence: [Firewall Rules](../02-network/firewall-rules.md#validatio
 | DH-03 | ADM01 reservation | `ipconfig` on ADM01 | 10.10.10.50 | S9 |
 | DH-04 | Guest DHCP from the firewall | `ipconfig /all` on the test laptop on port 4 | 10.10.99.100–199, DNS 10.10.99.1 | S7 |
 
+### DNS results so far
+
+| Run | Date | Passed | Waiting |
+| --- | --- | --- | --- |
+| S5 (interim host) | Dec 25, 2026 | None complete yet | DN-01: 37 of 38 `dcdiag` tests pass. SystemLog fails only on an error that `dcdiag` logged itself, and is repeated in S6. Leave an hour between full runs ([why](../03-identity/dc1-build.md#dcdiag-from-two-failures-to-one-explained)) |
+
 ## Active Directory (DoD 3, 4)
 
 | ID | Test | Command / action | Expected | First run |
@@ -114,6 +121,12 @@ Details and evidence: [Firewall Rules](../02-network/firewall-rules.md#validatio
 | AD-04 | AGDLP nesting | `Get-ADGroupMember DL-FS-Accounting-RW` | `GG-Accounting`, `GG-Partners`; no user objects | S8 |
 | AD-05 | Help Desk delegation | As the Office Manager: reset a staff password, then try an `adm-` account | Staff reset works; `adm-` reset is denied | S8 |
 | AD-06 | Workstations in the right OUs | `Get-ADComputer -Filter * \| Select Name, DistinguishedName` | WS01/WS02 in `Workstations`, ADM01 in `Admin Workstations`, FS01/BKP01 in `Servers` | S9; FS01 in W1, BKP01 in W2 |
+
+### Active Directory results so far
+
+| Run | Date | Passed | Waiting |
+| --- | --- | --- | --- |
+| S5 (interim host) | Dec 25, 2026 | AD-01 | AD-02 to AD-06: S8 and later |
 
 ## Group Policy and LAPS (DoD 5)
 

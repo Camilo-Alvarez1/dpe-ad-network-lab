@@ -4,6 +4,7 @@ A short log for every session: what got done, what I learned and what's next. Ne
 
 | Date | Session | Entry |
 | --- | --- | --- |
+| Dec 25, 2026 | S5 | [Domain Controller (DPE-DC01)](2026-12-25-s5.md) |
 | Dec 23, 2026 | S4 | [Firewall Rules and Testing](2026-12-23-s4.md) |
 | Dec 20 and 22, 2026 | S3 | [Firewall (DPE-FW01)](2026-12-22-s3.md) |
 | Dec 20, 2026 | S2 | [Virtual Switching](2026-12-20-s2.md) |

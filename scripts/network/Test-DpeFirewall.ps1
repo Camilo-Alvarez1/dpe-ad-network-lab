@@ -5,7 +5,8 @@
     Moves DPE-TEST01 between VLANs 30, 99, 40, 20 and 10, gives it a test address (.250),
     and checks one allowed or blocked flow per line. It talks to the VM through
     PowerShell Direct, so the tests never depend on the network being tested.
-    Run in Terminal (Admin) on the Hyper-V host. Used in S4, MG1 and S11.
+    Run in Terminal (Admin) on the Hyper-V host. Used in S4, S5, MG1 and S11.
+    FW-01, FW-02 and FW-15a need DPE-DC01 running.
 #>
 param(
     [string]$VMName  = 'DPE-TEST01',
@@ -24,12 +25,12 @@ $tcp = {
     } catch { $false } finally { $client.Close() }
 }
 
-# Asks one DNS server for a name. True = it answered.
+# Asks one DNS server for a name. True = it answered. For lab names, the answer must also be DC01's address.
 $dns = {
     param($Name, $Server)
     try {
-        $null = Resolve-DnsName -Name $Name -Server $Server -Type A -DnsOnly -QuickTimeout -ErrorAction Stop
-        $true
+        $answer = Resolve-DnsName -Name $Name -Server $Server -Type A -DnsOnly -QuickTimeout -ErrorAction Stop
+        if ($Name -like '*.ad.desertpeakeng.com') { $answer.IPAddress -contains '10.10.20.10' } else { $true }
     } catch { $false }
 }
 
@@ -64,6 +65,8 @@ if (-not $homePort) {
 
 # Id, VLAN, kind, target or name, port or DNS server, expected result, what it proves
 $tests = @(
+    ,@('FW-01',     30, 'tcp', '10.10.20.10',       389,          $true,  'USERS to DC01 (LDAP)')
+    ,@('FW-02',     30, 'dns', 'dpe-dc01.ad.desertpeakeng.com', '10.10.20.10', $true, 'USERS DNS from DC01')
     ,@('FW-04',     30, 'tcp', '1.1.1.1',           443,          $true,  'USERS to web')
     ,@('FW-05',     30, 'dns', 'example.com',       '1.1.1.1',    $false, 'USERS direct DNS blocked')
     ,@('FW-06',     30, 'tcp', '10.10.10.10',       445,          $false, 'USERS to MGMT blocked')
@@ -74,6 +77,7 @@ $tests = @(
     ,@('FW-12b',    99, 'dns', 'example.com',       '10.10.99.1', $true,  'GUEST DNS from the firewall')
     ,@('FW-13',     99, 'tcp', '10.10.20.10',       389,          $false, 'GUEST to servers blocked')
     ,@('FW-14',     99, 'tcp', '192.168.0.1',       $homePort,    $false, 'GUEST to home LAN blocked')
+    ,@('FW-15a',    40, 'dns', 'dpe-dc01.ad.desertpeakeng.com', '10.10.20.10', $true, 'PRINT DNS from DC01')
     ,@('FW-15b',    40, 'tcp', '10.10.20.20',       445,          $false, 'PRINT SMB to FS01 blocked (not the copier)')
     ,@('EXTRA-40a', 40, 'tcp', '1.1.1.1',           443,          $true,  'PRINT HTTPS out')
     ,@('FW-18c',    40, 'tcp', '192.168.0.1',       $homePort,    $false, 'PRINT to home LAN blocked')

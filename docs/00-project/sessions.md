@@ -6,7 +6,7 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | --- | --- | --- |
 | P | Project setup | December 2026 |
 | D | Design | December 2026, no server needed |
-| SV | Server prep | As soon as the server arrives, by Jan 3, 2027 |
+| SV | Server prep | December 2026, by Jan 3, 2027 |
 | S | Build | January 2027 (S2–S9 can run early on the interim host) |
 | MG | Migration | Right after S1: lab VMs move from the interim host to DPE-HV01 |
 | W | Storage and backup | January 2027, mostly weekends |
@@ -24,15 +24,15 @@ Each work session has a code. Pages, journal entries, tables and image names use
 | D2 | Switch configuration | Done · [Physical Switch](../02-network/physical-switch.md) |
 | D3 | AD design and scripts | Done · [AD Design](../03-identity/ad-design.md) |
 | D4 | Test plan, firewall matrix, GPO design | Done · [Firewall Traffic Matrix](../02-network/firewall-matrix.md) · [GPO Design](../04-endpoints/gpo-design.md) · [Test Plan](../05-operations/test-plan.md) |
-| SV1 | Receive and inventory the server | When the server arrives |
-| SV2 | Physical cleaning | When the server arrives |
-| SV3 | Firmware, wipe and RAID | When the server arrives |
+| SV1 | Receive and inventory the server | Planned |
+| SV2 | Physical cleaning | In progress |
+| SV3 | Firmware, wipe and RAID | Planned |
 | S1 | Hyper-V host install | Planned |
 | MG1 | Migrate lab VMs from Desktop-76 (interim host) to DPE-HV01: cold export/import, post-move tests, timed downtime, runbook ([ADR-004](../01-design/adr/adr-004-interim-host.md)) | Planned |
 | S2 | Virtual switching (on the interim host) | Done · [Virtual Switching](../02-network/virtual-switching.md) |
 | S3 | Firewall VM (on the interim host) | Done · [Firewall](../02-network/firewall.md) |
 | S4 | Firewall rules and testing (on the interim host) | Done · [Firewall Rules](../02-network/firewall-rules.md) |
-| S5 | Build DPE-DC01 | Planned |
+| S5 | Build DPE-DC01 (on the interim host) | Done · [DC01 Build](../03-identity/dc1-build.md) |
 | S6 | DNS | Planned |
 | S7 | DHCP | Planned |
 | S8 | Build AD structure from the scripts, plus the `adm-` admin account and `GG-AdminAccounts` | Planned |

@@ -55,7 +55,7 @@ Related ADRs: [ADR-002: VLAN and IP addressing design](adr/adr-002-vlan-ip-desig
 | DPE-HV01-BMC | 10 | 10.10.10.11 | Static | Out-of-band console (SV1/SV3) |
 | Desktop-76 | 10 | 10.10.10.49 | Static | Admin PC; interim Hyper-V host until MG1 (named exception below) |
 | DPE-ADM01 | 10 | 10.10.10.50 | Reservation | Admin workstation (S9) |
-| DPE-DC01 | 20 | 10.10.20.10 | Static | AD DS, DNS, DHCP (S5) |
+| DPE-DC01 | 20 | 10.10.20.10 | Static | AD DS and DNS (S5), DHCP (S7) |
 | DPE-DC02 | 20 | 10.10.20.11 | Static | Stretch goal |
 | DPE-FS01 | 20 | 10.10.20.20 | Static | File server (W1) |
 | DPE-NAS01 | 20 | 10.10.20.30 | Static | TrueNAS backup repository (W2) |

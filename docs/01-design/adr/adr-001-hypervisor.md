@@ -3,7 +3,7 @@
 > **Status:** Proposed · **Date:** Dec 19, 2026 · **Session:** SV1 (accepted after the hardware check) · **Owner:** Camilo Alvarez
 
 !!! note "Why this ADR is still Proposed"
-    The choice is made, but it depends on hardware that has not arrived yet. SV1 confirms the server's CPU supports hardware virtualization and that its NICs and RAID controller have Windows Server 2025 drivers. If they do, this ADR moves to **Accepted** with the hardware facts added; if not, a new ADR records what changes.
+    The choice is made, but it depends on hardware that has not been checked yet. SV1 confirms the server's CPU supports hardware virtualization and that its NICs and RAID controller have Windows Server 2025 drivers. If they do, this ADR moves to **Accepted** with the hardware facts added; if not, a new ADR records what changes.
 
 ## Context
 

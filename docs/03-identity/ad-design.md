@@ -161,7 +161,7 @@ Staff can list the top of `Departments`, but have no rights there beyond that. T
 
 ## Configuration
 
-Nothing is applied to a domain controller in D3. The scripts below are written and checked now and run in S8 ([AD Structure](index.md)), after DPE-DC01 is promoted in S5.
+Nothing is applied to a domain controller in D3. The scripts below are written and checked, and they run in S8 ([AD Structure](index.md)) on DPE-DC01, which was [promoted in S5](dc1-build.md).
 
 ### Files
 

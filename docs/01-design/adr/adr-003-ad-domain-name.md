@@ -9,7 +9,7 @@ Desert Peak Engineering needs one place to manage every sign-in (R-01) and to re
 Facts and constraints:
 
 - The firm owns the public domain `desertpeakeng.com` (registered in P0, WHOIS privacy on). Its email will run on Microsoft 365 under that name.
-- Public DNS for `desertpeakeng.com` is hosted at Cloudflare. Internal DNS will run on DPE-DC01.
+- Public DNS for `desertpeakeng.com` is hosted at Cloudflare. Internal DNS runs on DPE-DC01.
 - Staff should sign in with the same name as their email address.
 - The domain is built first on the interim host and moved to DPE-HV01 in MG1 ([ADR-004](adr-004-interim-host.md)); the name is not affected by that move.
 
@@ -39,7 +39,8 @@ Desert Peak Engineering uses **`ad.desertpeakeng.com`** as its forest root domai
 
 - **Positive:** no split-brain DNS to maintain; sign-in name matches email for Microsoft 365 later; the name is unique worldwide, so it never collides with another network or a future VPN partner.
 - **Negative / trade-offs:** the FQDN is longer to type; the UPN suffix must be added before users are created (the D3 scripts do this first); `ad` must never be delegated or used at Cloudflare.
-- **Follow-up:** promote DPE-DC01 with this name (S5); DNS zones and forwarders (S6); UPN suffix, OUs, groups and users from the D3 scripts (S8).
+- **Done:** DPE-DC01 was promoted with this name in S5 ([DC01 Build](../../03-identity/dc1-build.md)).
+- **Follow-up:** DNS reverse zone and forwarders (S6); UPN suffix, OUs, groups and users from the D3 scripts (S8).
 
 ## Production note
 

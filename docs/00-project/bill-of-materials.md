@@ -23,7 +23,7 @@ P0 puts everything in place that the build depends on before the server arrives:
 
 ## Hardware
 
-DPE-HV01 is a decommissioned server; its full spec table is recorded in session SV1 when it arrives. P0 adds the lab's own hardware.
+DPE-HV01 is a decommissioned server; its full spec table is recorded in session SV1. P0 adds the lab's own hardware.
 
 | Item | Model | Qty | Used for | Session |
 | --- | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Firewall Rules (DPE-FW01)
 
-> **Session:** S4 · **Date:** Dec 23, 2026 (early, on the interim host; planned change added Dec 24) · **Status:** Complete (tests that need DC01, FS01, ADM01 and BKP01 run when those servers exist)
+> **Session:** S4 · **Date:** Dec 23, 2026 (early, on the interim host; planned change added Dec 24; DC01 tests added in S5, Dec 25) · **Status:** Complete (tests that need FS01, ADM01 and BKP01 run when those servers exist)
 
 ## Summary
 
@@ -136,7 +136,7 @@ The script first confirmed that the home router answers Desktop-76 on port 443. 
 
 | Test | From | Check | Expected | Actual |
 | --- | --- | --- | --- | --- |
-| FW-04 | USERS | `1.1.1.1:443` (by IP, because DC01's DNS doesn't exist yet) | Connects | ✅ Connects |
+| FW-04 | USERS | `1.1.1.1:443` (by IP, because DC01's DNS didn't exist yet) | Connects | ✅ Connects |
 | FW-05 | USERS | DNS query sent straight to `1.1.1.1` | No answer | ✅ No answer |
 | FW-06 | USERS | `10.10.10.10:445` | Blocked | ✅ Blocked |
 | FW-07 | USERS | `10.10.20.20:3389` | Blocked | ✅ Blocked |
@@ -169,20 +169,32 @@ Hit counts show which rule handled the traffic:
 
 ![USERS rules with hit counts: USERS-06 blocked 39 packets](../assets/img/s4-users-hits.png)
 
+### After DC01 was built (S5)
+
+In S5 the script gained the checks that needed a domain controller, and ran again with [DPE-DC01](../03-identity/dc1-build.md) up. **21 of 21 passed**: the 17 checks from S4 and these four new ones.
+
+| Test | From | Check | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| FW-01 | USERS | `10.10.20.10:389` (LDAP on DC01) | Connects | ✅ Connects |
+| FW-02 | USERS | DNS for `dpe-dc01.ad.desertpeakeng.com` from DC01 | Answers `10.10.20.10` | ✅ Answers `10.10.20.10` |
+| FW-15 (DNS half) | PRINTVOIP | The same DNS query | Answers `10.10.20.10` | ✅ Answers `10.10.20.10` |
+| FW-18 (MGMT part) | MGMT | Home router, `192.168.0.1:443` | Blocked | ✅ Blocked |
+
+This also makes FW-13 real evidence. DC01 answers staff on port 389, and guests still can't reach it.
+
+![21 of 21 checks passed, with DPE-TEST01 moved through all five VLANs](../assets/img/s5-test-matrix-results.png)
+
 ### Still to test
 
 !!! note "What these results don't prove yet"
-    A blocked test to an address with no server behind it can't show by itself that the firewall did the blocking. This applies to FW-06, FW-07, FW-13, FW-15 and FW-16 today. Live View confirms the block for FW-06 and for the FW-16 check, and the USERS-06 and PRINT-04 counts show those rules at work. All of them are repeated once the real servers are up (MG1 and S11).
+    A blocked test to an address with no server behind it can't show by itself that the firewall did the blocking. This applies to FW-06, FW-07, FW-15 and FW-16 today. Live View confirms the block for FW-06 and for the FW-16 check, and the USERS-06 and PRINT-04 counts show those rules at work. All of them are repeated once the real servers are up (MG1 and S11).
 
 | Test | Waiting for |
 | --- | --- |
-| FW-01, FW-02 | DPE-DC01 (S5 and S6) |
 | FW-03 | DPE-FS01 (W1) |
 | FW-10 | DPE-ADM01 (S9) and DPE-FS01 (W1) |
-| FW-15, DNS half | DPE-DC01 (S5 and S6) |
 | FW-16, allowed half | DPE-BKP01 (W2) |
 | FW-11 repeated from the admin workstation | DPE-ADM01 (S9) |
-| FW-18, MGMT half (home network blocked from VLAN 10) | Next run of the test script (MG1) |
 
 ### Planned change
 

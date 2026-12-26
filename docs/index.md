@@ -12,7 +12,7 @@ hide:
 
 # Network and Active Directory Build
 
-A decommissioned work server is being rebuilt as a Hyper-V host for a complete network and Active Directory environment for [Desert Peak Engineering](01-design/company-brief.md), a fictional 25-person civil and structural engineering firm with three departments. Every step is documented and tested like a production deployment. Until the server arrives, the first VMs run on an interim host.
+A decommissioned work server is being rebuilt as a Hyper-V host for a complete network and Active Directory environment for [Desert Peak Engineering](01-design/company-brief.md), a fictional 25-person civil and structural engineering firm with three departments. Every step is documented and tested like a production deployment. Until the server is ready, the first VMs run on an interim host.
 
 This project is my first **rock** for Q1 2027. My company runs on EOS (the Entrepreneurial Operating System), where a rock is a 90-day priority with one owner and a fixed due date: it is either done or not done by that date. The goal and its Definition of Done are on the [Project](00-project/index.md) page.
 
@@ -20,9 +20,9 @@ This project is my first **rock** for Q1 2027. My company runs on EOS (the Entre
 
 <div class="dpe-progress-card" markdown>
 
-**Rock 1, Q1 2027** · Due Feb 1, 2027 · **11 of 27 sessions done**
+**Rock 1, Q1 2027** · Due Feb 1, 2027 · **12 of 27 sessions done**
 
-<div class="dpe-progress" role="progressbar" aria-label="Sessions done" aria-valuemin="0" aria-valuemax="27" aria-valuenow="11"><span style="width: 40.7%"></span></div>
+<div class="dpe-progress" role="progressbar" aria-label="Sessions done" aria-valuemin="0" aria-valuemax="27" aria-valuenow="12"><span style="width: 44.4%"></span></div>
 
 <div class="dpe-phases">
 <span class="done">Setup P0–P3</span>
@@ -102,7 +102,7 @@ flowchart TB
 </div>
 
 !!! note "Interim host until the server is ready"
-    The server from work has not arrived yet, so the lab VMs are built first on my own PC, **Desktop-76**, as an interim Hyper-V host. Session MG1 moves them to DPE-HV01 with a cold export and import, re-runs the tests and records the downtime. See [ADR-004](01-design/adr/adr-004-interim-host.md).
+    The server from work is here but not ready yet, so the lab VMs are built first on my own PC, **Desktop-76**, as an interim Hyper-V host. Session MG1 moves them to DPE-HV01 with a cold export and import, re-runs the tests and records the downtime. See [ADR-004](01-design/adr/adr-004-interim-host.md).
 
 ## Progress
 
@@ -116,10 +116,11 @@ flowchart TB
 | D2 | Managed switch configured: VLANs, trunk, access ports, secure management, scrubbed config backup | Done · Dec 13, 2026 | [Physical Switch](02-network/physical-switch.md) · [Journal](06-journal/2026-12-13-d2.md) |
 | D3 | AD domain ADR, OU and AGDLP group design, user CSV and four PowerShell build scripts | Done · Dec 19, 2026 | [AD Design](03-identity/ad-design.md) · [Journal](06-journal/2026-12-19-d3.md) |
 | D4 | Firewall traffic matrix, Group Policy design, validation test plan | Done · Dec 19, 2026 | [Firewall Matrix](02-network/firewall-matrix.md) · [GPO Design](04-endpoints/gpo-design.md) · [Test Plan](05-operations/test-plan.md) · [Journal](06-journal/2026-12-19-d4.md) |
-| SV1–SV3 | Server inventory, cleaning, firmware, wipe and RAID | Waiting for the server | |
+| SV1–SV3 | Server inventory, cleaning, firmware, wipe and RAID | In progress | |
 | S2 | Hyper-V virtual switching with VLAN trunking, on the interim host | Done · Dec 20, 2026 | [Virtual Switching](02-network/virtual-switching.md) · [Journal](06-journal/2026-12-20-s2.md) |
 | S3 | OPNsense firewall with a gateway on all five VLANs, scrubbed config backup | Done · Dec 22, 2026 | [Firewall](02-network/firewall.md) · [Journal](06-journal/2026-12-22-s3.md) |
 | S4 | 42 firewall rules from the traffic matrix, named admin account, 17 of 17 checks passed | Done · Dec 23, 2026 | [Firewall Rules](02-network/firewall-rules.md) · [Journal](06-journal/2026-12-23-s4.md) |
-| S5–S9 | DC, DNS, DHCP, AD structure, workstations (first on the interim host) | Next | |
+| S5 | First domain controller: new forest `ad.desertpeakeng.com`, one time source for the network, 21 of 21 firewall checks passed | Done · Dec 25, 2026 | [DC01 Build](03-identity/dc1-build.md) · [Journal](06-journal/2026-12-25-s5.md) |
+| S6–S9 | DNS, DHCP, AD structure, workstations (first on the interim host) | Next | |
 
 Every session and what it delivers: [Session Key](00-project/sessions.md).

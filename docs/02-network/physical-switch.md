@@ -1,6 +1,6 @@
 # Physical Switch (DPE-SW01)
 
-> **Session:** D2 · **Date:** Dec 13, 2026 (clock and SSH screenshots retaken Dec 20; port map updated Dec 24) · **Status:** Complete
+> **Session:** D2 · **Date:** Dec 13, 2026 (clock and SSH screenshots retaken Dec 20; port map updated Dec 24; network time added in S5, Dec 25) · **Status:** Complete
 
 ## Summary
 
@@ -42,7 +42,7 @@ The trunk cable on port 8 went in during S2. The BMC cable on port 6 goes in dur
 | Trunk (port 8) | Tagged 10, 20, 30, 40, 99; not a member of VLAN 1 | Hyper-V tags every VM adapter. An untagged frame arriving on the trunk has no VLAN to land in and is dropped. |
 | Management protocols | HTTPS + SSH v2; HTTP and Telnet off | HTTP and Telnet send credentials in clear text. |
 | Factory reset | Skipped | New unit: the "Set Administrator" screen only appears at factory defaults, which proves the starting state. |
-| Time | Synced from the admin PC's clock for now | The switch booted in 2006. Network time comes from DPE-DC01 after S5, because the [firewall rules](firewall-matrix.md) let VLAN 10 get time only from there. |
+| Time | NTP from DPE-DC01 (`10.10.20.10`), checked every 12 hours, USA daylight saving on | Logs need the right time, and the switch forgets it without a source: it first booted in 2006. The [firewall rules](firewall-matrix.md) let VLAN 10 get time only from DPE-DC01. Set in S5; until then the clock came from the admin PC. |
 
 ## Port map
 
@@ -198,9 +198,19 @@ SSH v2 on (v1 off) with AES-CTR ciphers and SHA-2 MACs. HTTPS on. HTTP and Telne
 
 ### 9. Clock and config backup
 
-The clock was set from the admin PC (see [Open items](#open-items) for network time). The running config was exported to a private folder, and a scrubbed copy is published: [dpe-sw01-config-2026-12-13.scrubbed.cfg](configs/dpe-sw01-config-2026-12-13.scrubbed.cfg). The only secret in the export was the admin password hash, now replaced with `<REDACTED>`.
+In D2 the clock was set from the admin PC. The running config was exported to a private folder, and a scrubbed copy is published: [dpe-sw01-config-2026-12-13.scrubbed.cfg](configs/dpe-sw01-config-2026-12-13.scrubbed.cfg). The only secret in the export was the admin password hash, replaced with `<REDACTED>`.
 
 ![System Time after Apply: synchronized with the admin PC's clock, showing Dec 20, 2026](../assets/img/d2-system-time-synced.png)
+
+In S5, once DPE-DC01 was running, the switch moved to network time:
+
+1. **SYSTEM → System Info → System Time**: **Get Time from NTP Server**, time zone GMT-08:00, primary and secondary server `10.10.20.10`, update rate 12 hours. The secondary field repeats the same server because the lab has one domain controller.
+2. **Daylight Saving Time**: enabled, predefined mode, USA.
+3. **Save**, then a new export: [dpe-sw01-config-2026-12-25.scrubbed.cfg](configs/dpe-sw01-config-2026-12-25.scrubbed.cfg). Only the two time settings differ from the D2 config.
+
+![System Time in S5: source is the NTP server 10.10.20.10](../assets/img/s5-switch-ntp.png)
+
+![Daylight saving enabled with the USA profile](../assets/img/s5-switch-dst.png)
 
 ## Validation
 
@@ -213,6 +223,7 @@ The clock was set from the admin PC (see [Open items](#open-items) for network t
 | `-Port 23` (Telnet) | False | ✅ False |
 | `curl.exe -s http://10.10.10.2` | No login page | ✅ Only a script redirect to `https://10.10.10.2:443` (HTTP management is off; port 80 serves the redirect) |
 | Running config | `no ip routing`, `no ip http server`, `telnet disable`, port 7 `shutdown` | ✅ All present |
+| Clock source (S5) | NTP server | ✅ NTP server, correct time |
 
 ![SSH session: show system-info after enable, firmware 3.30.6 and the synchronized clock (MAC and serial redacted)](../assets/img/d2-ssh-system-info-synced.png)
 
@@ -235,7 +246,6 @@ The trunk was tested in S2 for VLAN 10, with Desktop-76 on port 8: see [Virtual 
 
 | Item | Closes in |
 | --- | --- |
-| Network time from DPE-DC01 (`10.10.20.10`) instead of the PC clock | After S5 |
 | VLANs 30, 40 and 99 proven over the real cable, with a laptop on ports 3, 1 and 4 | S7 |
 
 ## References

@@ -23,9 +23,9 @@ Related: [ADR-002: VLAN and IP design](../01-design/adr/adr-002-vlan-ip-design.m
 | DHCP on the firewall | **Off** on every interface for now | From S7, DPE-DC01 serves VLANs 10, 30 and 40 and the firewall relays their requests to it. The firewall serves GUEST itself, so guests never reach the domain controller ([ADR-002](../01-design/adr/adr-002-vlan-ip-design.md)). |
 | WAN addressing | DHCP | Interim: the Default Switch's NAT gives `172.18.x.x`. After MG1: the home router gives a `192.168.0.x` address. No change needed on the firewall. |
 | Block RFC1918 on WAN | **Off** (bogons stay blocked) | Both upstream networks (Default Switch now, home LAN after MG1) are private ranges. Blocking them would cut the WAN off. |
-| DNS | Unbound resolver on, WAN-provided DNS servers allowed, DNSSEC off for now | Gives the firewall working name resolution today. DPE-DC01 becomes the DNS server for clients in S5/S6; DNSSEC is revisited with the DNS design in S6. |
+| DNS | Unbound resolver on, WAN-provided DNS servers allowed, DNSSEC off for now | Gives the firewall working name resolution today. DPE-DC01 has run DNS since S5, and DNS setup is finished in S6; DNSSEC is revisited with the DNS design in S6. |
 | Identity | Hostname `DPE-FW01`, domain `ad.desertpeakeng.com`, time zone America/Los_Angeles | Naming standard and [ADR-003](../01-design/adr/adr-003-ad-domain-name.md). FQDN `DPE-FW01.ad.desertpeakeng.com`. |
-| Time | NTP with the default `0–3.opnsense.pool.ntp.org` servers | Firewall logs need correct timestamps. DPE-DC01 will use the firewall as its time source; the rules allow no other. |
+| Time | NTP with the default `0–3.opnsense.pool.ntp.org` servers | Firewall logs need correct timestamps. Since S5, DPE-DC01 uses the firewall as its time source ([DC01 Build](../03-identity/dc1-build.md)); the rules allow no other. |
 | Admin access | Web GUI over HTTPS only, reached from MGMT (VLAN 10). Root password in Bitwarden. | Interfaces added after the wizard start with no pass rules, so only MGMT reaches the GUI. Since S4, a named admin account is used day to day and `root` is kept for emergencies. |
 | Config backup | Full XML kept privately; a scrubbed copy is published | The full file holds the root password hash and the GUI's private key. The scrubbed copy shows the whole configuration with secrets replaced by `REDACTED`. |
 
